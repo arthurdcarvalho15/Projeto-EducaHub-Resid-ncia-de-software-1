@@ -1,0 +1,91 @@
+.escola-gestao [hidden] {
+  display: none !important;
+}
+.escola-gestao .prototipo-card {
+  margin-block: 1.5rem;
+}
+.escola-gestao .escola-filtros {
+  margin-block: 1rem;
+}
+.escola-gestao .escola-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.escola-gestao .escola-tabela {
+  overflow: auto;
+  max-width: 100%;
+}
+.escola-gestao table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.escola-gestao th,
+.escola-gestao td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+  vertical-align: top;
+  text-align: left;
+}
+.escola-gestao caption {
+  text-align: left;
+  padding-block: 0.75rem;
+  font-weight: 700;
+}
+.escola-gestao :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.escola-gestao input,
+.escola-gestao select,
+.escola-gestao button {
+  min-height: 45px;
+  font: inherit;
+}
+.escola-gestao label {
+  display: grid;
+  gap: 0.35rem;
+}
+.escola-gestao label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.escola-gestao input,
+.escola-gestao select,
+.escola-gestao textarea {
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+.escola-gestao input[type='checkbox'] {
+  width: 1.25rem;
+}
+.escola-gestao fieldset {
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  min-width: 0;
+  margin-block: 1rem;
+}
+.escola-gestao legend {
+  font-weight: 700;
+}
+.escola-gestao [role='alert'] {
+  border: 2px solid currentColor;
+  padding: 1rem;
+}
+.escola-gestao section {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 600px) {
+  .escola-gestao .prototipo-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .escola-gestao .prototipo-card {
+    padding: 1rem;
+  }
+}
