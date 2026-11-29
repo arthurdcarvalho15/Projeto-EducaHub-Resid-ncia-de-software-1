@@ -1,18 +1,7 @@
+import { eventosProfessor } from '../../services/calendario-professor.js';
+
 (function () {
-  const eventos = [
-    { dia: 30, mes: 10, titulo: 'Feriado — Dia do Servidor Público', tipo: 'feriado' },
-    { dia: 2, mes: 11, titulo: 'Feriado — Finados', tipo: 'feriado' },
-    { dia: 3, mes: 11, titulo: 'Início da rematrícula 2027', tipo: 'prazo' },
-    { dia: 5, mes: 11, titulo: 'Avaliação de Matemática (8º B)', tipo: 'avaliacao' },
-    { dia: 6, mes: 11, titulo: 'Entrega das autorizações do passeio', tipo: 'prazo' },
-    { dia: 7, mes: 11, titulo: 'Reunião de pais e mestres', tipo: 'reuniao' },
-    { dia: 12, mes: 11, titulo: 'Avaliação de Português (8º B)', tipo: 'avaliacao' },
-    { dia: 13, mes: 11, titulo: 'Fim das inscrições da Feira de Ciências', tipo: 'prazo' },
-    { dia: 20, mes: 11, titulo: 'Feriado — Consciência Negra', tipo: 'feriado' },
-    { dia: 21, mes: 11, titulo: 'Feira de Ciências', tipo: 'evento' },
-    { dia: 26, mes: 11, titulo: 'Avaliação de Ciências (8º B)', tipo: 'avaliacao' },
-    { dia: 28, mes: 11, titulo: 'Fim da rematrícula 2027', tipo: 'prazo' },
-  ];
+  const eventos = eventosProfessor;
   const infoEvento = {
     avaliacao: { tom: 'alerta', texto: 'Avaliação' },
     feriado: { tom: 'info', texto: 'Feriado' },
@@ -40,7 +29,9 @@
     const subtitulo = document.querySelector('main .cabecalho-pagina p');
     if (subtitulo) subtitulo.textContent = nomeFormatado;
 
-    const eventosMes = eventos.filter((evento) => evento.mes === mesVisivel);
+    const eventosMes = eventos.filter(
+      (evento) => evento.mes === mesVisivel && evento.ano === anoVisivel,
+    );
     const primeiroDia = new Date(anoVisivel, mesVisivel - 1, 1).getDay();
     const quantidadeDias = new Date(anoVisivel, mesVisivel, 0).getDate();
     const celulas = [
