@@ -33,6 +33,7 @@
     <meta name="theme-color" content="#2369bf" />
     <link rel="stylesheet" href="/assets/css/pages/professor/chamada-1.css" />
     <link rel="stylesheet" href="/assets/css/perfis.css" />
+    <link rel="stylesheet" href="/assets/css/pages/professor/registro-professor.css" />
     <link rel="stylesheet" href="/assets/css/pages/index-4.css" />
     <link rel="stylesheet" href="/assets/css/AppLayout.css" />
     <script src="/assets/js/tema-inicial.js"></script>
@@ -600,1022 +601,130 @@
           </div>
         </header>
         <main id="conteudo" tabindex="-1" data-scope-7xoob3d3>
-          <div class="cabecalho-pagina surgir" data-scope-7xoob3d3>
-            <h1 data-scope-7xoob3d3>Chamada</h1>
-            <p class="suave" data-scope-7xoob3d3>8º ano B · Matemática · quinta-feira, 07:50</p>
-          </div>
-          <div class="pilha" data-scope-of4pgmnd>
-            <div class="barra-chamada card" data-scope-of4pgmnd>
-              <div class="campo campo-turma" data-scope-of4pgmnd>
-                <label for="turma" data-scope-of4pgmnd>Turma</label>
-                <select id="turma" data-scope-of4pgmnd>
-                  <option data-scope-of4pgmnd>8º ano B</option>
-                  <option data-scope-of4pgmnd>8º ano A</option>
-                  <option data-scope-of4pgmnd>9º ano A</option>
-                </select>
+          <div class="registro-professor">
+            <header class="cabecalho-pagina" data-scope-7xoob3d3>
+              <h1 data-scope-7xoob3d3>Aulas e chamada</h1>
+              <p id="professor-ativo"></p>
+            </header>
+            <p>
+              Protótipo: os registros ficam apenas neste navegador. Os vínculos da sessão são
+              demonstrativos e não representam autenticação ou permissões reais.
+            </p>
+            <p id="prof-status" role="status" aria-live="polite" tabindex="-1"></p>
+            <a id="acessar-professor" href="/entrar/professor/" class="btn btn-primario" hidden
+              >Acessar como professor</a
+            >
+            <div id="prof-funcionalidades" hidden>
+              <div class="prof-acoes">
+                <button id="nova-aula" type="button" class="btn btn-primario">Nova aula</button>
               </div>
-              <p class="contador presentes" aria-live="polite" data-scope-of4pgmnd>
-                <span class="contador-marca pad-pontos" aria-hidden="true" data-scope-of4pgmnd
-                  ><svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M20 6 9 17l-5-5" /></svg
-                ></span>
-                <span data-scope-of4pgmnd
-                  ><strong class="numero" id="qtd-presentes" data-scope-of4pgmnd>15</strong>
-                  presentes</span
-                >
-              </p>
-              <p class="contador faltas" aria-live="polite" data-scope-of4pgmnd>
-                <span class="contador-marca pad-cruzado" aria-hidden="true" data-scope-of4pgmnd
-                  ><svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M18 6 6 18M6 6l12 12" /></svg
-                ></span>
-                <span data-scope-of4pgmnd
-                  ><strong class="numero" id="qtd-faltas" data-scope-of4pgmnd>0</strong>
-                  faltas</span
-                >
-              </p>
-              <button
-                type="button"
-                class="btn btn-fantasma"
-                id="todos-presentes"
-                data-scope-of4pgmnd
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                Marcar todos presentes
-              </button>
+              <section id="editor-aula" class="card" hidden aria-labelledby="editor-titulo">
+                <h2 id="editor-titulo" tabindex="-1">Nova aula</h2>
+                <form id="form-aula" novalidate>
+                  <div class="prof-filtros">
+                    <label for="data-aula"
+                      >Data da aula *<input
+                        id="data-aula"
+                        name="data"
+                        type="date"
+                        required /></label
+                    ><label for="turma-aula"
+                      >Turma *<select id="turma-aula" name="turmaId" required></select></label
+                    ><label for="disciplina-aula"
+                      >Disciplina *<select
+                        id="disciplina-aula"
+                        name="disciplinaId"
+                        required
+                      ></select></label
+                    ><label for="horario-aula"
+                      >Horário ou período *<select
+                        id="horario-aula"
+                        name="horarioId"
+                        required
+                      ></select
+                    ></label>
+                  </div>
+                  <p id="data-aviso" role="status" aria-live="polite"></p>
+                  <button id="abrir-duplicada" class="btn btn-secundario" type="button" hidden>
+                    Abrir aula já registrada</button
+                  ><label for="conteudo-aula"
+                    >Conteúdo ministrado *<textarea
+                      id="conteudo-aula"
+                      name="conteudo"
+                      rows="3"
+                      required
+                    ></textarea></label
+                  ><label for="observacao-aula"
+                    >Observações complementares<textarea
+                      id="observacao-aula"
+                      name="observacao"
+                      rows="2"
+                    ></textarea>
+                  </label>
+                  <fieldset id="frequencia-aula" disabled>
+                    <legend>Chamada vinculada à aula</legend>
+                    <p>
+                      Nenhum aluno é marcado automaticamente. Registre presença ou ausência para
+                      todos antes de salvar.
+                    </p>
+                    <button id="todos-presentes" class="btn btn-secundario" type="button">
+                      Marcar todos como presentes
+                    </button>
+                    <p id="frequencia-contagem" role="status" aria-live="polite"></p>
+                    <ol id="lista-chamada" class="prof-alunos"></ol>
+                  </fieldset>
+                  <p id="resumo-aula"></p>
+                  <div class="prof-acoes">
+                    <button id="salvar-aula" type="submit" class="btn btn-primario">
+                      Salvar aula e chamada</button
+                    ><button id="cancelar-aula" type="button" class="btn btn-secundario">
+                      Cancelar registro
+                    </button>
+                  </div>
+                </form>
+              </section>
+              <section class="card" aria-labelledby="titulo-historico">
+                <h2 id="titulo-historico">Histórico de aulas e chamadas</h2>
+                <div class="prof-filtros">
+                  <label for="filtro-turma">Turma<select id="filtro-turma"></select></label
+                  ><label for="filtro-disciplina"
+                    >Disciplina<select id="filtro-disciplina"></select></label
+                  ><label for="filtro-inicio">De<input id="filtro-inicio" type="date" /></label
+                  ><label for="filtro-fim">Até<input id="filtro-fim" type="date" /></label>
+                </div>
+                <div class="tabela-wrap" tabindex="0" role="region" aria-label="Histórico de aulas">
+                  <table class="tabela">
+                    <caption class="sr-only">
+                      Aulas do professor ativo neste navegador
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Data e horário</th>
+                        <th scope="col">Turma</th>
+                        <th scope="col">Disciplina</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="historico-aulas"></tbody>
+                  </table>
+                </div>
+                <p id="historico-vazio"></p>
+              </section>
+              <details class="card">
+                <summary>Registros anteriores sem identificação do professor</summary>
+                <p>
+                  Consulta preservada dos dados antigos. Sem vínculo de professor ou horário, esses
+                  registros não serão associados a novas aulas nem editados por este fluxo.
+                </p>
+                <ul id="registros-legados"></ul>
+              </details>
+              <dialog id="detalhe-aula" aria-labelledby="detalhe-titulo">
+                <h2 id="detalhe-titulo" tabindex="-1">Visualizar aula</h2>
+                <div id="detalhe-conteudo"></div>
+                <button id="fechar-detalhe" type="button" class="btn btn-secundario">Fechar</button>
+              </dialog>
             </div>
-            <section class="card" aria-labelledby="titulo-lista" data-scope-of4pgmnd>
-              <h2 id="titulo-lista" data-scope-of4pgmnd>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <circle cx="9" cy="8" r="4" />
-                  <path d="M2 21a7 7 0 0 1 14 0" />
-                  <path d="M16 4.13a4 4 0 0 1 0 7.75M22 21a7 7 0 0 0-4-6.3" />
-                </svg>
-                Lista de alunos
-              </h2>
-              <ol class="lista lista-chamada" data-scope-of4pgmnd>
-                <li class="aluno" data-aluno="Ana Clara Souza" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>01</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Ana Clara Souza</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Ana Clara Souza"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Bruno Henrique Alves" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>02</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Bruno Henrique Alves</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Bruno Henrique Alves"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Camila Ferreira" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>03</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Camila Ferreira</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Camila Ferreira"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Daniel Batista" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>04</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Daniel Batista</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Daniel Batista"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Eduarda Nunes" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>05</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Eduarda Nunes</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Eduarda Nunes"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Felipe Cardoso" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>06</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Felipe Cardoso</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Felipe Cardoso"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Gabriela Rocha" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>07</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Gabriela Rocha</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Gabriela Rocha"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Heitor Mendonça" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>08</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Heitor Mendonça</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Heitor Mendonça"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Isabela Moura" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>09</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Isabela Moura</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Isabela Moura"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="João Victor Lima" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>10</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>João Victor Lima</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de João Victor Lima"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Larissa Teles" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>11</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Larissa Teles</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Larissa Teles"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Matheus Prado" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>12</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Matheus Prado</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Matheus Prado"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Nicole Barreto" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>13</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Nicole Barreto</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Nicole Barreto"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Otávio Fontes" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>14</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Otávio Fontes</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Otávio Fontes"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-                <li class="aluno" data-aluno="Rafaela Dantas" data-scope-of4pgmnd>
-                  <span class="aluno-num numero" data-scope-of4pgmnd>15</span>
-                  <span class="aluno-nome" data-scope-of4pgmnd>Rafaela Dantas</span>
-                  <div
-                    class="alternador"
-                    role="group"
-                    aria-label="Situação de Rafaela Dantas"
-                    data-scope-of4pgmnd
-                  >
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="presente"
-                      aria-pressed="true"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Presente
-                    </button>
-                    <button
-                      type="button"
-                      class="opcao-chamada"
-                      data-valor="falta"
-                      aria-pressed="false"
-                      data-scope-of4pgmnd
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
-                      Falta
-                    </button>
-                  </div>
-                </li>
-              </ol>
-              <div class="acoes-final" data-scope-of4pgmnd>
-                <button
-                  type="button"
-                  class="btn btn-primario"
-                  id="salvar-chamada"
-                  data-scope-of4pgmnd
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  Salvar chamada
-                </button>
-              </div>
-            </section>
           </div>
         </main>
         <footer class="rodape suave" data-scope-7xoob3d3>
@@ -1700,9 +809,8 @@
         </button>
       </div>
       <p id="ajuda-texto" class="ajuda-texto" data-scope-aaeay64i>
-        Tela de chamada. Todos os alunos começam como presentes. Clique em Falta para marcar quem
-        faltou. Os números em cima mostram quantos estão presentes e quantos faltaram. No final,
-        clique em Salvar chamada.
+        Use Nova aula para registrar conteúdo e chamada em uma data e horário previstos. Consulte as
+        aulas no histórico; registros anteriores permanecem disponíveis para leitura.
       </p>
       <div class="ajuda-acoes" data-scope-aaeay64i>
         <button
@@ -1833,6 +941,7 @@
     </div>
     <div id="avisos" class="avisos" aria-live="polite"></div>
     <script type="module" src="/assets/js/app.js"></script>
+    <script type="module" src="/assets/js/pages/professor/navegacao.js"></script>
     <script type="module" src="/assets/js/pages/professor/chamada.js"></script>
     <link rel="stylesheet" href="/assets/css/prototipo.css" />
   </body>

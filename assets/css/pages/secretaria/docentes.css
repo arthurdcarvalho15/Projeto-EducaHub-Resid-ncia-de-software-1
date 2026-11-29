@@ -1,0 +1,96 @@
+.secretaria-docentes {
+  margin-block: 1.5rem;
+  color: var(--fg);
+}
+.secretaria-docentes [hidden] {
+  display: none !important;
+}
+.secretaria-docentes .filtros {
+  margin-block: 1rem;
+}
+.secretaria-docentes fieldset {
+  min-width: 0;
+  border: 1px solid var(--borda, currentColor);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-block: 1rem;
+}
+.secretaria-docentes legend {
+  font-weight: 700;
+  padding-inline: 0.4rem;
+}
+.secretaria-docentes .docentes-disciplinas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.secretaria-docentes .docentes-disciplinas label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 45px;
+}
+.secretaria-docentes .docentes-disciplinas input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.secretaria-docentes .docentes-tabela {
+  overflow: auto;
+  max-width: 100%;
+}
+.secretaria-docentes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.secretaria-docentes th,
+.secretaria-docentes td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borda, currentColor);
+  vertical-align: top;
+}
+.secretaria-docentes caption {
+  text-align: left;
+  padding-block: 0.75rem;
+  font-weight: 700;
+}
+.secretaria-docentes .docentes-acoes {
+  min-width: 11rem;
+}
+.secretaria-docentes button,
+.secretaria-docentes .btn,
+.secretaria-docentes input,
+.secretaria-docentes select {
+  min-height: 45px;
+}
+.secretaria-docentes .docentes-acoes button {
+  margin: 0.2rem;
+}
+.secretaria-docentes :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.secretaria-docentes textarea {
+  min-height: 6rem;
+}
+.secretaria-docentes [id^='editor-'] {
+  scroll-margin-top: 6rem;
+}
+.secretaria-docentes [role='alert'] {
+  border: 2px solid currentColor;
+  padding: 1rem;
+}
+.docentes-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+@media (max-width: 600px) {
+  .secretaria-docentes .prototipo-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .secretaria-docentes .prototipo-card {
+    padding: 1rem;
+  }
+}

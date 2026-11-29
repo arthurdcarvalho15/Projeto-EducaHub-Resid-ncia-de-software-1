@@ -1,0 +1,111 @@
+.registro-professor [hidden] {
+  display: none !important;
+}
+.registro-professor .card {
+  margin-block: 1.25rem;
+}
+.registro-professor .prof-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.registro-professor label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 700;
+  margin-block: 0.75rem;
+}
+.registro-professor :is(input, select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.8rem;
+  border: 2px solid var(--fg--50);
+  border-radius: 12px;
+  color: var(--texto);
+  background: var(--superficie);
+  font: inherit;
+}
+.registro-professor :is(input, select, textarea):disabled {
+  opacity: 0.75;
+}
+.registro-professor :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.registro-professor [aria-invalid='true'] {
+  border: 3px solid var(--perigo);
+}
+.registro-professor .prof-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.registro-professor .prof-alunos {
+  padding: 0;
+  list-style: none;
+}
+.registro-professor .prof-alunos li {
+  padding: 1rem;
+  margin-block: 0.75rem;
+  border: 2px solid var(--fg--50);
+  border-radius: 12px;
+}
+.registro-professor .prof-presenca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+.registro-professor .prof-presenca [aria-pressed='true'] {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+  font-weight: 800;
+}
+.registro-professor fieldset {
+  border: 2px solid var(--fg--50);
+  border-radius: 12px;
+  margin-block: 1rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.registro-professor .tabela-wrap {
+  overflow-x: auto;
+}
+.registro-professor table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.registro-professor :is(th, td) {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--fg--50);
+  vertical-align: top;
+}
+.registro-professor td input {
+  min-width: 88px;
+}
+.registro-professor .prof-erro {
+  color: var(--perigo);
+  font-weight: 700;
+}
+.registro-professor dialog {
+  width: min(56rem, calc(100% - 2rem));
+  max-height: 90vh;
+  overflow: auto;
+  border: 2px solid var(--fg);
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: var(--texto);
+  background: var(--superficie);
+}
+.registro-professor dialog::backdrop {
+  background: #0008;
+}
+.registro-professor summary {
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 700;
+}
