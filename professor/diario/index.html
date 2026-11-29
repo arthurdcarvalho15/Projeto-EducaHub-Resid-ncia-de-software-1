@@ -33,6 +33,7 @@
     <meta name="theme-color" content="#2369bf" />
     <link rel="stylesheet" href="/assets/css/pages/professor/diario-1.css" />
     <link rel="stylesheet" href="/assets/css/perfis.css" />
+    <link rel="stylesheet" href="/assets/css/pages/professor/registro-professor.css" />
     <link rel="stylesheet" href="/assets/css/pages/index-4.css" />
     <link rel="stylesheet" href="/assets/css/AppLayout.css" />
     <script src="/assets/js/tema-inicial.js"></script>
@@ -600,138 +601,106 @@
           </div>
         </header>
         <main id="conteudo" tabindex="-1" data-scope-7xoob3d3>
-          <div class="cabecalho-pagina surgir" data-scope-7xoob3d3>
-            <h1 data-scope-7xoob3d3>Diário de classe</h1>
-            <p class="suave" data-scope-7xoob3d3>Registre o que foi trabalhado em cada aula</p>
-          </div>
-          <div class="grade-2" data-scope-kxgkvf5k>
-            <section class="card" aria-labelledby="titulo-registro" data-scope-kxgkvf5k>
-              <h2 id="titulo-registro" data-scope-kxgkvf5k>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
-                </svg>
-                Novo registro
-              </h2>
-              <form id="form-diario" novalidate data-scope-kxgkvf5k>
-                <div class="campo" data-scope-kxgkvf5k>
-                  <label for="turma" data-scope-kxgkvf5k>Turma</label>
-                  <select id="turma" name="turma" data-scope-kxgkvf5k>
-                    <option data-scope-kxgkvf5k>8º ano A</option>
-                    <option data-scope-kxgkvf5k>8º ano B</option>
-                    <option data-scope-kxgkvf5k>9º ano A</option>
-                  </select>
+          <div class="registro-professor">
+            <header class="cabecalho-pagina" data-scope-7xoob3d3>
+              <h1 data-scope-7xoob3d3>Diário de classe</h1>
+              <p id="professor-ativo"></p>
+            </header>
+            <p>
+              Protótipo: os registros ficam apenas neste navegador. Os vínculos da sessão são
+              demonstrativos e não representam autenticação ou permissões reais.
+            </p>
+            <p id="prof-status" role="status" aria-live="polite" tabindex="-1"></p>
+            <a id="acessar-professor" href="/entrar/professor/" class="btn btn-primario" hidden
+              >Acessar como professor</a
+            >
+            <div id="prof-funcionalidades" hidden>
+              <div class="prof-acoes">
+                <a class="btn btn-primario" href="/professor/chamada/#nova">Nova aula</a>
+              </div>
+              <section class="card" aria-labelledby="titulo-historico">
+                <h2 id="titulo-historico">Histórico de aulas e chamadas</h2>
+                <div class="prof-filtros">
+                  <label for="filtro-turma">Turma<select id="filtro-turma"></select></label
+                  ><label for="filtro-disciplina"
+                    >Disciplina<select id="filtro-disciplina"></select></label
+                  ><label for="filtro-inicio">De<input id="filtro-inicio" type="date" /></label
+                  ><label for="filtro-fim">Até<input id="filtro-fim" type="date" /></label>
                 </div>
-                <div class="campo" data-scope-kxgkvf5k>
-                  <label for="data" data-scope-kxgkvf5k>Data da aula</label>
-                  <input id="data" name="data" type="date" value="2026-10-29" data-scope-kxgkvf5k />
+                <div class="tabela-wrap" tabindex="0" role="region" aria-label="Histórico de aulas">
+                  <table class="tabela">
+                    <caption class="sr-only">
+                      Aulas do professor ativo neste navegador
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Data e horário</th>
+                        <th scope="col">Turma</th>
+                        <th scope="col">Disciplina</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="historico-aulas"></tbody>
+                  </table>
                 </div>
-                <div class="campo" data-scope-kxgkvf5k>
-                  <label for="conteudo-aula" data-scope-kxgkvf5k>Conteúdo trabalhado</label>
-                  <textarea
-                    id="conteudo-aula"
-                    name="conteudo"
-                    required
-                    aria-describedby="erro-conteudo"
-                    data-scope-kxgkvf5k
-                  ></textarea>
-                  <span class="erro-campo" id="erro-conteudo" data-scope-kxgkvf5k></span>
-                </div>
-                <div class="campo" data-scope-kxgkvf5k>
-                  <label for="observacao" data-scope-kxgkvf5k
-                    >Observações <span class="suave" data-scope-kxgkvf5k>(opcional)</span></label
-                  >
-                  <textarea id="observacao" name="observacao" data-scope-kxgkvf5k></textarea>
-                </div>
-                <button type="submit" class="btn btn-primario btn-bloco" data-scope-kxgkvf5k>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  Registrar aula
-                </button>
-              </form>
-            </section>
-            <section class="card" aria-labelledby="titulo-registros" data-scope-kxgkvf5k>
-              <h2 id="titulo-registros" data-scope-kxgkvf5k>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z" />
-                  <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
-                  <path d="M8 7h8M8 11h6" />
-                </svg>
-                Registros recentes
-              </h2>
-              <ol class="linha-tempo" id="registros" data-scope-kxgkvf5k>
-                <li data-scope-kxgkvf5k>
-                  <p class="registro-topo" data-scope-kxgkvf5k>
-                    <strong data-scope-kxgkvf5k>8º ano A</strong>
-                    <span class="suave numero" data-scope-kxgkvf5k>29/10/2026</span>
-                  </p>
-                  <p class="sem-margem" data-scope-kxgkvf5k>
-                    Sistemas de equações do 1º grau — método da substituição.
-                  </p>
-                  <p class="suave sem-margem" data-scope-kxgkvf5k>
-                    Turma participativa. Exercícios 1 a 8 da página 112 para casa.
-                  </p>
-                </li>
-                <li data-scope-kxgkvf5k>
-                  <p class="registro-topo" data-scope-kxgkvf5k>
-                    <strong data-scope-kxgkvf5k>9º ano A</strong>
-                    <span class="suave numero" data-scope-kxgkvf5k>28/10/2026</span>
-                  </p>
-                  <p class="sem-margem" data-scope-kxgkvf5k>
-                    Teorema de Pitágoras — demonstração com áreas.
-                  </p>
-                  <p class="suave sem-margem" data-scope-kxgkvf5k>
-                    Usamos papel quadriculado. 4 alunos ainda sem nota da U3.
-                  </p>
-                </li>
-                <li data-scope-kxgkvf5k>
-                  <p class="registro-topo" data-scope-kxgkvf5k>
-                    <strong data-scope-kxgkvf5k>8º ano B</strong>
-                    <span class="suave numero" data-scope-kxgkvf5k>27/10/2026</span>
-                  </p>
-                  <p class="sem-margem" data-scope-kxgkvf5k>
-                    Revisão de produtos notáveis para a avaliação.
-                  </p>
-                  <p class="suave sem-margem" data-scope-kxgkvf5k>Avaliação marcada para 05/11.</p>
-                </li>
-              </ol>
-            </section>
+                <p id="historico-vazio"></p>
+              </section>
+              <details class="card">
+                <summary>Registros anteriores sem identificação do professor</summary>
+                <p>
+                  Consulta preservada dos dados antigos. Sem vínculo de professor ou horário, esses
+                  registros não serão associados a novas aulas nem editados por este fluxo.
+                </p>
+                <ul id="registros-legados"></ul>
+              </details>
+              <dialog id="detalhe-aula" aria-labelledby="detalhe-titulo">
+                <h2 id="detalhe-titulo" tabindex="-1">Visualizar aula</h2>
+                <div id="detalhe-conteudo"></div>
+                <button id="fechar-detalhe" type="button" class="btn btn-secundario">Fechar</button>
+              </dialog>
+              <details class="card">
+                <summary>Exemplos do diário anterior</summary>
+                <ol class="linha-tempo" id="registros" data-scope-kxgkvf5k>
+                  <li data-scope-kxgkvf5k>
+                    <p class="registro-topo" data-scope-kxgkvf5k>
+                      <strong data-scope-kxgkvf5k>8º ano A</strong>
+                      <span class="suave numero" data-scope-kxgkvf5k>29/10/2026</span>
+                    </p>
+                    <p class="sem-margem" data-scope-kxgkvf5k>
+                      Sistemas de equações do 1º grau — método da substituição.
+                    </p>
+                    <p class="suave sem-margem" data-scope-kxgkvf5k>
+                      Turma participativa. Exercícios 1 a 8 da página 112 para casa.
+                    </p>
+                  </li>
+                  <li data-scope-kxgkvf5k>
+                    <p class="registro-topo" data-scope-kxgkvf5k>
+                      <strong data-scope-kxgkvf5k>9º ano A</strong>
+                      <span class="suave numero" data-scope-kxgkvf5k>28/10/2026</span>
+                    </p>
+                    <p class="sem-margem" data-scope-kxgkvf5k>
+                      Teorema de Pitágoras — demonstração com áreas.
+                    </p>
+                    <p class="suave sem-margem" data-scope-kxgkvf5k>
+                      Usamos papel quadriculado. 4 alunos ainda sem nota da U3.
+                    </p>
+                  </li>
+                  <li data-scope-kxgkvf5k>
+                    <p class="registro-topo" data-scope-kxgkvf5k>
+                      <strong data-scope-kxgkvf5k>8º ano B</strong>
+                      <span class="suave numero" data-scope-kxgkvf5k>27/10/2026</span>
+                    </p>
+                    <p class="sem-margem" data-scope-kxgkvf5k>
+                      Revisão de produtos notáveis para a avaliação.
+                    </p>
+                    <p class="suave sem-margem" data-scope-kxgkvf5k>
+                      Avaliação marcada para 05/11.
+                    </p>
+                  </li>
+                </ol>
+              </details>
+            </div>
           </div>
         </main>
         <footer class="rodape suave" data-scope-7xoob3d3>
@@ -816,8 +785,8 @@
         </button>
       </div>
       <p id="ajuda-texto" class="ajuda-texto" data-scope-aaeay64i>
-        No diário de classe você registra o conteúdo de cada aula. Escolha a turma e a data, escreva
-        o conteúdo e as observações e clique em Registrar aula. O registro aparece na lista ao lado.
+        Use Nova aula para registrar conteúdo e chamada em uma data e horário previstos. Consulte as
+        aulas no histórico; registros anteriores permanecem disponíveis para leitura.
       </p>
       <div class="ajuda-acoes" data-scope-aaeay64i>
         <button
@@ -948,6 +917,7 @@
     </div>
     <div id="avisos" class="avisos" aria-live="polite"></div>
     <script type="module" src="/assets/js/app.js"></script>
+    <script type="module" src="/assets/js/pages/professor/navegacao.js"></script>
     <script type="module" src="/assets/js/pages/professor/diario.js"></script>
     <link rel="stylesheet" href="/assets/css/prototipo.css" />
   </body>
