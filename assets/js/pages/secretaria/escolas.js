@@ -1,5 +1,5 @@
 'use strict';
-import { diretorias } from '/assets/js/services/prototipo.js';
+import { diretorias } from '../../services/prototipo.js';
 const busca = document.getElementById('busca-escola');
 const regiao = document.getElementById('regiao');
 const contagem = document.getElementById('contagem');
@@ -34,9 +34,20 @@ const chaveEscolas = 'educahub:secretaria:escolas';
 const categoriaInputs = [...form.querySelectorAll('input[type="file"]')];
 function lerCadastros() {
   try {
-    return JSON.parse(localStorage.getItem(chaveEscolas) ?? '[]');
+    const escolas = JSON.parse(localStorage.getItem(chaveEscolas) ?? '[]');
+    if (!Array.isArray(escolas)) throw new Error('Cadastros de escolas inválidos.');
+    let mudou = false;
+    escolas.forEach((escola) => {
+      if (!escola.id) {
+        escola.id = crypto.randomUUID();
+        mudou = true;
+      }
+    });
+    if (mudou) localStorage.setItem(chaveEscolas, JSON.stringify(escolas));
+    return escolas;
   } catch {
-    return [];
+    contagem.textContent = 'Não foi possível carregar os cadastros locais de escolas.';
+    return null;
   }
 }
 function adicionarLinha(escola) {
@@ -47,6 +58,7 @@ function adicionarLinha(escola) {
     regiao.add(opcao);
   }
   const tr = document.createElement('tr');
+  tr.dataset.escolaId = escola.id;
   tr.dataset.regiao = escola.diretoria || escola.regiao;
   tr.dataset.busca = escola.busca;
   const nome = document.createElement('th');
@@ -68,8 +80,11 @@ function adicionarLinha(escola) {
   linhasEscolas.prepend(tr);
   linhas.push(tr);
   filtrar();
+  window.dispatchEvent(
+    new CustomEvent('educahub:dados-atualizados', { detail: { chave: chaveEscolas } }),
+  );
 }
-lerCadastros().forEach(adicionarLinha);
+lerCadastros()?.forEach(adicionarLinha);
 abrir.addEventListener('click', () => {
   const expandido = abrir.getAttribute('aria-expanded') === 'true';
   abrir.setAttribute('aria-expanded', String(!expandido));
@@ -115,6 +130,7 @@ form.addEventListener('submit', async (event) => {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
   const novo = {
+    id: crypto.randomUUID(),
     nome,
     municipio,
     regiao: regiaoNova,
@@ -136,6 +152,7 @@ form.addEventListener('submit', async (event) => {
     criadoEm: new Date().toISOString(),
   };
   const escolas = lerCadastros();
+  if (!escolas) return;
   escolas.push(novo);
   localStorage.setItem(chaveEscolas, JSON.stringify(escolas));
   try {

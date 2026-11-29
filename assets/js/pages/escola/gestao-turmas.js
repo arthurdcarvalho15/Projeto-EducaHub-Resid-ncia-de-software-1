@@ -405,10 +405,10 @@
     try {
       const salvos = JSON.parse(localStorage.getItem(chaveProfessores) ?? '[]');
       const unicos = new Map(
-        [...listaProfessores, ...(Array.isArray(salvos) ? salvos : [])].map((professor) => [
-          `${professor.nome}:${professor.disciplina}`,
-          professor,
-        ]),
+        [
+          ...listaProfessores,
+          ...(Array.isArray(salvos) ? salvos.filter((p) => p.origem !== 'secretaria') : []),
+        ].map((professor) => [`${professor.nome}:${professor.disciplina}`, professor]),
       );
       return [...unicos.values()];
     } catch {
