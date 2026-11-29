@@ -88,10 +88,10 @@
     try {
       const salvos = JSON.parse(localStorage.getItem(chaveProfessores) ?? '[]');
       const unicos = new Map(
-        [...professoresDemo, ...(Array.isArray(salvos) ? salvos : [])].map((professor) => [
-          `${professor.nome}:${professor.disciplina}`,
-          professor,
-        ]),
+        [
+          ...professoresDemo,
+          ...(Array.isArray(salvos) ? salvos.filter((p) => p.origem !== 'secretaria') : []),
+        ].map((professor) => [`${professor.nome}:${professor.disciplina}`, professor]),
       );
       return [...unicos.values()];
     } catch {
@@ -138,23 +138,4 @@
     });
   }
   desenharProfessores();
-  const dialog = document.querySelector('#dialogo-professor');
-  const form = document.querySelector('#form-professor');
-  document.querySelector('#abrir-professor').hidden = true;
-  document.querySelector('#abrir-professor')?.addEventListener('click', () => dialog.showModal());
-  document.querySelector('#cancelar-professor')?.addEventListener('click', () => dialog.close());
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const professor = {
-      nome: String(data.get('nome')).trim(),
-      disciplina: String(data.get('disciplina')),
-    };
-    const salvos = JSON.parse(localStorage.getItem(chaveProfessores) ?? '[]');
-    salvos.push(professor);
-    localStorage.setItem(chaveProfessores, JSON.stringify(salvos));
-    desenharProfessores();
-    form.reset();
-    dialog.close();
-  });
 })();
