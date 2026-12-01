@@ -1,3 +1,5 @@
+import { criarHorarioExemplo } from './horarios-exemplo.js';
+
 export const turmasDemonstrativas = [
   {
     nome: '6º ano A',
@@ -339,4 +341,4 @@ export const turmasDemonstrativas = [
       'Helena Vasconcelos',
     ],
   },
-];
+].map(criarHorarioExemplo);
