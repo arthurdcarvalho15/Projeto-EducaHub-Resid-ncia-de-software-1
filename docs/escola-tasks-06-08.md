@@ -1,5 +1,17 @@
 # Escola — TASKS 06, 07 e 08
 
+## Fluxo unificado de gestão e horários
+
+As oito turmas originais incluem grades fictícias de segunda a sexta, com cinco aulas de 50 minutos por dia e intervalo de 20 minutos após a terceira aula. As aulas da manhã vão de 07:00 a 11:30 e as da tarde de 13:00 a 17:30. Oito professores de exemplo atendem Matemática, Português, Ciências, História, Geografia, Inglês, Arte e Educação Física; a distribuição evita choques entre esses professores e identifica salas. Esses exemplos não criam cadastros funcionais nem designações administrativas. Turmas demonstrativas antigas ainda vazias recebem o complemento uma única vez; atribuições, grades ou histórico já existentes e turmas personalizadas são preservados. Remover uma aula de exemplo não provoca sua recriação.
+
+O menu do perfil Escola concentra turmas, professores e distribuição em **Gestão de turmas** (`/escola/gestao-turmas/`). O item duplicado **Turmas e professores** foi removido de todas as páginas desse perfil. A rota antiga `/escola/turmas/` continua existente e redireciona para a gestão, preservando consulta e fragmento da URL.
+
+A seção **Professores e disciplinas** consulta as designações da Secretaria. Cada turma também oferece **Professores e disciplinas**, **Visualizar horário** e, quando o período permite alterações, **Criar horário**. O botão abre o formulário manual de inclusão de aulas; é necessário atribuir uma designação vigente antes de escolher a disciplina. Permanecem as validações de conflito de turma, professor e sala.
+
+**Visualizar horário** abre um painel abaixo da lista de turmas com a grade semanal: segunda a sexta nas colunas, faixas de horário nas linhas e disciplina/professor em cada aula. Aulas com durações diferentes ocupam as linhas correspondentes; períodos livres permanecem identificados. O botão **Fechar grade** devolve o foco à turma consultada. As ações de horário ficam lado a lado, com professores logo abaixo e ações administrativas agrupadas em **Mais ações**.
+
+O botão **Visualizar horários de todas as turmas** abre a consulta semanal de todas as turmas da unidade, sem aplicar os filtros da listagem. Cada grade informa ano, turno, sala, dia, início, fim, disciplina e professor responsável, ou indica que ainda não há horário configurado. A consulta acompanha as atualizações dos dados locais e não altera registros. Todo o fluxo permanece uma simulação no navegador.
+
 Implementação local em `tasks-escola`, criada diretamente da `dev`. Sem commit, push ou merge automático.
 
 ## Análise inicial

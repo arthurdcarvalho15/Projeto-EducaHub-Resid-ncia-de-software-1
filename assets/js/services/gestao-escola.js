@@ -191,6 +191,31 @@ export function criarGestaoEscola({
           if (t.etapa) mudou = true;
         }
       }
+    // Complementa apenas as turmas originais ainda vazias, uma única vez.
+    const exemplos = turmasIniciais();
+    for (const t of todas) {
+      const exemplo = exemplos.find((e) => e.id === t.id && e.exemploHorarios);
+      if (
+        exemplo &&
+        t.escolaId === escola.id &&
+        t.escolaId === exemplo.escolaId &&
+        t.nome === exemplo.nome &&
+        t.turno === exemplo.turno &&
+        anoTurma(t) === 2026 &&
+        t.exemploHorarios === undefined &&
+        !Object.keys(t.professores ?? {}).length &&
+        !Object.keys(t.designacoes ?? {}).length &&
+        !(t.horarios ?? []).length &&
+        !referencias(t).length &&
+        !['Encerrada', 'Inativa'].includes(t.situacao)
+      ) {
+        t.professores = exemplo.professores;
+        t.horarios = exemplo.horarios;
+        t.sala ||= exemplo.sala;
+        t.exemploHorarios = true;
+        mudou = true;
+      }
+    }
     if (mudou) gravar(CHAVES.turmas, todas);
     return todas.filter((t) => t.escolaId === escola.id);
   }

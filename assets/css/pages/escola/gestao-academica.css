@@ -81,6 +81,75 @@
 .escola-gestao section {
   scroll-margin-top: 6rem;
 }
+.escola-gestao .horario-turma {
+  margin-block: 1.5rem;
+  padding-block: 1rem;
+  border-top: 2px solid var(--borda);
+  scroll-margin-top: 6rem;
+}
+.escola-gestao .grade-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.escola-gestao .grade-semanal table {
+  min-width: 780px;
+  table-layout: fixed;
+}
+.escola-gestao .grade-semanal th,
+.escola-gestao .grade-semanal td {
+  border: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.escola-gestao .grade-semanal thead th {
+  background: var(--bg);
+  text-align: center;
+}
+.escola-gestao .grade-aula {
+  border-inline-start: 3px solid currentColor;
+}
+.escola-gestao .grade-aula > * {
+  display: block;
+  margin-block: 0 0.5rem;
+}
+.escola-gestao .grade-periodo {
+  font-size: 1rem;
+}
+.escola-gestao .grade-vazia {
+  text-align: center;
+}
+.escola-gestao .turma-acoes {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 17rem;
+}
+.escola-gestao .turma-acoes-principais {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.escola-gestao .turma-acoes .btn {
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+}
+.escola-gestao .turma-acoes-secundarias {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+}
+.escola-gestao .turma-mais-acoes summary {
+  min-height: 45px;
+  padding: 0.6rem;
+  border: 2px solid var(--borda);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.escola-gestao .turma-mais-acoes summary:hover {
+  border-color: currentColor;
+}
 @media (max-width: 600px) {
   .escola-gestao .prototipo-form {
     grid-template-columns: minmax(0, 1fr);
