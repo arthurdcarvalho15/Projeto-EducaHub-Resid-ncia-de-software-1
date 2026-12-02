@@ -218,7 +218,11 @@ export function criarGestaoEscola({
       }
     }
     const chaveEmbaralhamento = 'educahub:turmas-demonstrativas-professores-v4';
-    const embaralhamentoAnterior = ler('educahub:turmas-demonstrativas-professores-v2', false, false);
+    const embaralhamentoAnterior = ler(
+      'educahub:turmas-demonstrativas-professores-v2',
+      false,
+      false,
+    );
     if (demonstracao && !ler(chaveEmbaralhamento, false, false)) {
       const demonstrativas = todas.filter(
         (t) => t.escolaId === escola.id && t.exemploHorarios && t.id.startsWith('turma-demo-'),
@@ -423,9 +427,7 @@ export function criarGestaoEscola({
             ),
           ).values(),
         ],
-        disciplinasDemo = [
-          ...new Set(turmasDemo.flatMap((t) => Object.keys(t.professores ?? {}))),
-        ],
+        disciplinasDemo = [...new Set(turmasDemo.flatMap((t) => Object.keys(t.professores ?? {})))],
         professoresExtras = [
           ['prof-extra-1', 'Camila Nogueira'],
           ['prof-extra-2', 'Diego Martins'],
@@ -447,23 +449,23 @@ export function criarGestaoEscola({
             demonstrativa: true,
           })),
         );
-        exemplos.push(
-          ...professoresExtras.flatMap(([professorId, nome]) =>
-            disciplinasDemo.map((disciplina) => ({
-              id: `demo:${professorId}:${disciplina}`,
-              professorId,
-              escolaId: escola.id,
-              disciplinaId: disciplina,
-              nome,
-              matricula: '',
-              ano: 2026,
-              inicio: '2026-01-01',
-              fim: '2026-12-31',
-              cargaHoraria: 20,
-              demonstrativa: true,
-            })),
-          ),
-        );
+      exemplos.push(
+        ...professoresExtras.flatMap(([professorId, nome]) =>
+          disciplinasDemo.map((disciplina) => ({
+            id: `demo:${professorId}:${disciplina}`,
+            professorId,
+            escolaId: escola.id,
+            disciplinaId: disciplina,
+            nome,
+            matricula: '',
+            ano: 2026,
+            inicio: '2026-01-01',
+            fim: '2026-12-31',
+            cargaHoraria: 20,
+            demonstrativa: true,
+          })),
+        ),
+      );
       designacoes = [...new Map(exemplos.map((d) => [d.id, d])).values()];
     }
     return designacoes
