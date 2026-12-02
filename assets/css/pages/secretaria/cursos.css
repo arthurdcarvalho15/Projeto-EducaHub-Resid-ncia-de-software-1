@@ -1,0 +1,109 @@
+.secretaria-cursos {
+  color: var(--fg);
+}
+.secretaria-cursos [hidden] {
+  display: none !important;
+}
+.secretaria-cursos .card {
+  padding: 1.5rem;
+  margin-block: 1.5rem;
+  min-width: 0;
+}
+.secretaria-cursos fieldset {
+  border: 1px solid var(--borda, currentColor);
+  border-radius: 0.5rem;
+  margin-block: 1.5rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.secretaria-cursos legend {
+  font-weight: 700;
+  padding-inline: 0.4rem;
+}
+.curso-campos,
+.curso-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.curso-campos label,
+.curso-adicionar label {
+  display: grid;
+  gap: 0.5rem;
+}
+.secretaria-cursos input:not([type='checkbox']),
+.secretaria-cursos select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.7rem;
+  border: 1px solid var(--borda, currentColor);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+.curso-opcoes label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 45px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.curso-opcoes input {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+}
+.curso-adicionar,
+.curso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.curso-adicionar label {
+  flex: 1 1 15rem;
+}
+.secretaria-cursos button {
+  min-height: 45px;
+}
+.secretaria-cursos :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.secretaria-cursos [role='alert'] {
+  border: 2px solid currentColor;
+  padding: 1rem;
+}
+.lista-cursos {
+  list-style: none;
+  padding: 0;
+}
+.lista-cursos > li {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--borda, currentColor);
+  overflow-wrap: anywhere;
+}
+.lista-cursos ul {
+  margin-bottom: 1.5rem;
+}
+.curso-componentes-painel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borda, currentColor);
+  border-radius: 0.5rem;
+}
+.lista-cursos li li {
+  margin-block: 0.5rem;
+}
+@media (max-width: 600px) {
+  .secretaria-cursos .card {
+    padding: 1rem;
+  }
+  .curso-acoes button,
+  .curso-adicionar button {
+    width: 100%;
+  }
+}
