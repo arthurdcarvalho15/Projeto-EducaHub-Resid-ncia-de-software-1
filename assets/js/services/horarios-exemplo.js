@@ -9,6 +9,14 @@ const docentes = [
   ['Educação Física', 'Marcos Vieira'],
 ];
 const dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+const professoresDisponiveis = [
+  ...docentes,
+  ['Projeto de Vida', 'Camila Nogueira'],
+  ['Tecnologia', 'Diego Martins'],
+  ['Espanhol', 'Fernanda Costa'],
+  ['Robótica', 'Gustavo Almeida'],
+];
+const deslocamentosPorTurma = [0, 1, 2, 3, 5, 6, 7, 8];
 const periodos = ['07:00', '07:50', '08:40', '09:50', '10:40'];
 const hora = (minutos) =>
   `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
@@ -16,15 +24,19 @@ const hora = (minutos) =>
 // Exemplos acadêmicos, sem criar cadastros ou designações administrativas.
 export function criarHorarioExemplo(turma, indice) {
   const professores = Object.fromEntries(
-    docentes.map(([disciplina, nome], i) => [
-      disciplina,
-      { id: `prof-exemplo-${i + 1}`, professorId: `prof-exemplo-${i + 1}`, nome },
-    ]),
+    docentes.map(([disciplina], i) => {
+      const deslocamento = deslocamentosPorTurma[indice % deslocamentosPorTurma.length],
+        professorIndex = (i + deslocamento) % professoresDisponiveis.length,
+        nome = professoresDisponiveis[professorIndex][1],
+        id = `prof-exemplo-${professorIndex + 1}`;
+      return [disciplina, { id, professorId: id, nome }];
+    }),
   );
   const horarios = dias.flatMap((dia, d) =>
     periodos.map((inicio, aula) => {
-      const [materia, professor] = docentes[(indice + d + aula) % docentes.length];
-      const professorId = professores[materia].id;
+      const [materia] = docentes[(indice + d + aula) % docentes.length],
+        professor = professores[materia].nome,
+        professorId = professores[materia].id;
       const [h, m] = inicio.split(':').map(Number);
       const minutos = h * 60 + m + (turma.turno === 'Tarde' ? 360 : 0);
       return {

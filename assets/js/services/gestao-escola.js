@@ -1,5 +1,6 @@
 import { CHAVES } from './prototipo.js';
 import { turmasDemonstrativas } from './dados-escola.js';
+import { criarHorarioExemplo } from './horarios-exemplo.js';
 
 export const CHAVE_DESIGNACOES = 'educahub:designacoes:v1';
 export const ETAPAS = {
@@ -171,7 +172,7 @@ export function criarGestaoEscola({
   }
   const todasTurmas = () => ler(CHAVES.turmas, turmasIniciais());
   function turmas() {
-    const { escola } = contexto(),
+    const { escola, demonstracao } = contexto(),
       todas = todasTurmas();
     let mudou = false;
     const ids = ler('educahub:professor:identificadores:v1', {}, false);
@@ -213,6 +214,32 @@ export function criarGestaoEscola({
         t.horarios = exemplo.horarios;
         t.sala ||= exemplo.sala;
         t.exemploHorarios = true;
+        mudou = true;
+      }
+    }
+    const chaveEmbaralhamento = 'educahub:turmas-demonstrativas-professores-v4';
+    const embaralhamentoAnterior = ler('educahub:turmas-demonstrativas-professores-v2', false, false);
+    if (demonstracao && !ler(chaveEmbaralhamento, false, false)) {
+      const demonstrativas = todas.filter(
+        (t) => t.escolaId === escola.id && t.exemploHorarios && t.id.startsWith('turma-demo-'),
+      );
+      if (
+        demonstrativas.length &&
+        (embaralhamentoAnterior ||
+          demonstrativas.every((t) =>
+            Object.values(t.professores ?? {}).every(
+              (professor) =>
+                !String(professor?.professorId || professor?.id).startsWith('prof-extra-'),
+            ),
+          ))
+      ) {
+        demonstrativas.forEach((t, indice) => {
+          const exemplo = criarHorarioExemplo(t, indice);
+          t.professores = exemplo.professores;
+          t.horarios = exemplo.horarios;
+          t.sala ||= exemplo.sala;
+        });
+        gravar(chaveEmbaralhamento, true);
         mudou = true;
       }
     }
@@ -381,9 +408,65 @@ export function criarGestaoEscola({
     gravar(CHAVES.turmas, todas);
   }
   function professores({ ano = '', situacao = 'Vigente', busca = '', disciplina = '' } = {}) {
-    const { escola } = contexto(),
+    const { escola, demonstracao } = contexto(),
       cadastros = ler(CHAVES.professores);
-    return ler(CHAVE_DESIGNACOES)
+    let designacoes = ler(CHAVE_DESIGNACOES);
+    if (!designacoes.length && demonstracao) {
+      const turmasDemo = todasTurmas(),
+        professoresDemo = [
+          ...new Map(
+            turmasDemo.flatMap((t) =>
+              Object.values(t.professores ?? {}).map((professor) => [
+                professor.professorId || professor.id,
+                professor,
+              ]),
+            ),
+          ).values(),
+        ],
+        disciplinasDemo = [
+          ...new Set(turmasDemo.flatMap((t) => Object.keys(t.professores ?? {}))),
+        ],
+        professoresExtras = [
+          ['prof-extra-1', 'Camila Nogueira'],
+          ['prof-extra-2', 'Diego Martins'],
+          ['prof-extra-3', 'Fernanda Costa'],
+          ['prof-extra-4', 'Gustavo Almeida'],
+        ],
+        exemplos = professoresDemo.flatMap((professor) =>
+          disciplinasDemo.map((disciplina) => ({
+            id: `demo:${professor.professorId || professor.id}:${disciplina}`,
+            professorId: professor.professorId || professor.id,
+            escolaId: escola.id,
+            disciplinaId: disciplina,
+            nome: professor.nome,
+            matricula: '',
+            ano: 2026,
+            inicio: '2026-01-01',
+            fim: '2026-12-31',
+            cargaHoraria: 20,
+            demonstrativa: true,
+          })),
+        );
+        exemplos.push(
+          ...professoresExtras.flatMap(([professorId, nome]) =>
+            disciplinasDemo.map((disciplina) => ({
+              id: `demo:${professorId}:${disciplina}`,
+              professorId,
+              escolaId: escola.id,
+              disciplinaId: disciplina,
+              nome,
+              matricula: '',
+              ano: 2026,
+              inicio: '2026-01-01',
+              fim: '2026-12-31',
+              cargaHoraria: 20,
+              demonstrativa: true,
+            })),
+          ),
+        );
+      designacoes = [...new Map(exemplos.map((d) => [d.id, d])).values()];
+    }
+    return designacoes
       .filter((d) => d.escolaId === escola.id && (!ano || Number(d.ano) === Number(ano)))
       .map((d) => {
         const p = cadastros.find((p) => p.id === d.professorId);
@@ -395,12 +478,14 @@ export function criarGestaoEscola({
               : (d.fim || `${d.ano}-12-31`) < hoje()
                 ? 'Vigência finalizada'
                 : 'Vigente';
-        const ativo = p && (!p.situacaoFuncional || p.situacaoFuncional === 'Ativo');
+        const ativo = d.demonstrativa
+          ? true
+          : p && (!p.situacaoFuncional || p.situacaoFuncional === 'Ativo');
         return {
           designacaoId: d.id,
           professorId: d.professorId,
-          nome: p?.nome ?? 'Cadastro indisponível',
-          matricula: p?.matricula ?? '',
+          nome: p?.nome ?? d.nome ?? 'Cadastro indisponível',
+          matricula: p?.matricula ?? d.matricula ?? '',
           disciplina: d.disciplinaId,
           cargaHoraria: Number(d.cargaHoraria),
           ano: Number(d.ano),
@@ -442,6 +527,39 @@ export function criarGestaoEscola({
       (t.designacoes ||= {})[disciplina] = d.designacaoId;
     });
   }
+  function substituirProfessor(turmaId, disciplina, designacaoId) {
+    const turma = obter(turmaId),
+      d = designacaoValida(turma, designacaoId, disciplina);
+    return atualizar(turmaId, (t) => {
+      (t.professores ||= {})[disciplina] = {
+        id: d.professorId,
+        nome: d.nome,
+        professorId: d.professorId,
+        designacaoId: d.designacaoId,
+      };
+      (t.designacoes ||= {})[disciplina] = d.designacaoId;
+      (t.horarios ?? [])
+        .filter((h) => h.materia === disciplina)
+        .forEach((h) => {
+          h.professor = d.nome;
+          h.professorId = d.professorId;
+          h.designacaoId = d.designacaoId;
+        });
+    });
+  }
+  function desvincularProfessor(turmaId, disciplina) {
+    return atualizar(turmaId, (t) => {
+      delete t.professores[disciplina];
+      if (t.designacoes) delete t.designacoes[disciplina];
+      (t.horarios ?? [])
+        .filter((h) => h.materia === disciplina)
+        .forEach((h) => {
+          delete h.professor;
+          delete h.professorId;
+          delete h.designacaoId;
+        });
+    });
+  }
   function removerProfessor(turmaId, disciplina) {
     return atualizar(turmaId, (t) => {
       if (t.horarios?.some((h) => h.materia === disciplina))
@@ -450,9 +568,10 @@ export function criarGestaoEscola({
       if (t.designacoes) delete t.designacoes[disciplina];
     });
   }
-  function salvarHorario(turmaId, dados) {
+  function salvarHorario(turmaId, dados, horarioId = '') {
     const t = obter(turmaId),
-      d = designacaoValida(t, t.designacoes?.[dados.materia], dados.materia);
+      designacaoId = dados.designacao || t.designacoes?.[dados.materia],
+      d = designacaoValida(t, designacaoId, dados.materia);
     if (
       !['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'].includes(dados.dia) ||
       ![dados.inicio, dados.fim].every((h) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h)) ||
@@ -460,7 +579,7 @@ export function criarGestaoEscola({
     )
       falhar('Confira o dia, a matéria e os horários.');
     const h = {
-      id: uuid(),
+      id: horarioId || uuid(),
       dia: dados.dia,
       inicio: dados.inicio,
       fim: dados.fim,
@@ -479,6 +598,7 @@ export function criarGestaoEscola({
             ant.dia === h.dia &&
             ant.inicio < h.fim &&
             h.inicio < ant.fim &&
+            (outra.id !== t.id || ant.id !== horarioId) &&
             (outra.id === t.id ||
               ant.professorId === h.professorId ||
               (!ant.professorId && ant.professor === h.professor) ||
@@ -486,7 +606,12 @@ export function criarGestaoEscola({
         ),
     );
     if (conflito) falhar('Conflito de turma, professor ou sala neste horário.');
-    return atualizar(turmaId, (t) => (t.horarios ||= []).push(h));
+    return atualizar(turmaId, (t) => {
+      t.horarios ||= [];
+      const indice = t.horarios.findIndex((horario) => horario.id === horarioId);
+      if (indice >= 0) t.horarios[indice] = h;
+      else t.horarios.push(h);
+    });
   }
   const removerHorario = (turmaId, id) =>
     atualizar(turmaId, (t) => {
@@ -514,10 +639,11 @@ export function criarGestaoEscola({
     if (
       origem.id === destino.id ||
       anoTurma(origem) !== anoTurma(destino) ||
+      origem.serie !== destino.serie ||
       !emAberto(origem) ||
       !emAberto(destino)
     )
-      falhar('Selecione outra turma ativa da mesma escola e do mesmo ano letivo.');
+      falhar('Selecione outra turma ativa da mesma escola e do mesmo ano letivo e série.');
     if (ocupacaoIndefinida(origem) || ocupacaoIndefinida(destino))
       falhar('Regularize a lista de matrículas antigas antes da realocação.');
     if (!Number.isInteger(Number(destino.capacidade)) || Number(destino.capacidade) <= 0)
@@ -572,6 +698,8 @@ export function criarGestaoEscola({
     registrosVisiveis,
     professores,
     atribuirProfessor,
+    substituirProfessor,
+    desvincularProfessor,
     removerProfessor,
     salvarHorario,
     removerHorario,
