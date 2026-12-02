@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="/assets/css/pages/responsavel-1.css" />
     <link rel="stylesheet" href="/assets/css/AppLayout.css" />
     <link rel="stylesheet" href="/assets/css/pages/responsavel-2.css" />
+    <link rel="stylesheet" href="/assets/css/pages/transferencias.css" />
     <script src="/assets/js/tema-inicial.js"></script>
   </head>
   <body>
@@ -2154,6 +2155,47 @@
               </div>
             </div>
           </div>
+          <dialog
+            id="dialogo-transferencia"
+            class="transferencia-dialogo"
+            aria-labelledby="transferencia-titulo"
+            aria-describedby="transferencia-aviso transferencia-contexto"
+          >
+            <h2 id="transferencia-titulo">Solicitar transferência</h2>
+            <p id="transferencia-contexto"></p>
+            <p id="transferencia-aviso" class="suave">
+              Demonstração com escolas fictícias. As opções não representam vagas reais. A
+              confirmação apenas simula o pedido.
+            </p>
+            <form id="form-transferencia">
+              <label for="transferencia-destino"
+                >Escola de destino (obrigatório)
+                <select id="transferencia-destino" name="destino" required>
+                  <option value="">Selecione uma escola</option>
+                </select>
+              </label>
+              <label for="transferencia-motivo"
+                >Motivo (opcional)
+                <textarea
+                  id="transferencia-motivo"
+                  name="motivo"
+                  rows="3"
+                  maxlength="500"
+                  aria-describedby="transferencia-motivo-ajuda"
+                ></textarea>
+              </label>
+              <p id="transferencia-motivo-ajuda" class="suave">
+                Até 500 caracteres. Use somente informações fictícias.
+              </p>
+              <p id="transferencia-erro" role="alert"></p>
+              <div class="transferencia-acoes">
+                <button type="button" class="btn btn-secundario" data-cancelar-transferencia>
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-primario">Simular solicitação</button>
+              </div>
+            </form>
+          </dialog>
         </main>
         <footer class="rodape suave" data-scope-7xoob3d3>
           EducaHub · Protótipo acadêmico — Residência de Software I · UNIT · Dados fictícios
@@ -2372,6 +2414,7 @@
     <script type="module" src="/assets/js/app.js"></script>
     <script type="module" src="/assets/js/pages/responsavel.js"></script>
     <script type="module" src="/assets/js/pages/responsavel/observacoes.js"></script>
+    <script type="module" src="/assets/js/pages/responsavel/transferencia.js"></script>
     <link rel="stylesheet" href="/assets/css/prototipo.css" />
   </body>
 </html>
