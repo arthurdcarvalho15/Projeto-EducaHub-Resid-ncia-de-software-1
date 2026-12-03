@@ -1,0 +1,94 @@
+.secretaria-calendarios [hidden] {
+  display: none !important;
+}
+.gestao-calendarios {
+  padding: 1.5rem;
+  margin-block: 1.5rem;
+}
+.secretaria-calendarios .calendario-controles,
+.secretaria-calendarios .calendario-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.gestao-calendarios label {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.gestao-calendarios input,
+.gestao-calendarios select,
+.gestao-calendarios textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  color: var(--fg);
+  font: inherit;
+}
+.calendario-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.secretaria-calendarios button {
+  min-width: 45px;
+  min-height: 45px;
+}
+.calendario-editor {
+  padding-block: 1.5rem;
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--borda);
+}
+.secretaria-calendarios :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.secretaria-calendarios button:hover {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.secretaria-calendarios button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.secretaria-calendarios [role='alert'] {
+  padding: 1rem;
+  border: 2px solid currentColor;
+}
+.secretaria-calendarios .evento-conteudo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.secretaria-calendarios .evento-descricao {
+  white-space: pre-wrap;
+}
+.secretaria-calendarios .editar-evento {
+  display: block;
+  margin-top: 0.75rem;
+}
+.eventos-do-calendario {
+  list-style: none;
+  padding: 0;
+}
+.eventos-do-calendario li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.gestao-calendarios input[type='file']::file-selector-button {
+  min-height: 45px;
+  margin-right: 1rem;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .gestao-calendarios {
+    padding: 1rem;
+  }
+  .calendario-acoes button {
+    width: 100%;
+  }
+}
