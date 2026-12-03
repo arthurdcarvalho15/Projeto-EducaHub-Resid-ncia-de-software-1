@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="/assets/css/pages/aluno/calendario-1.css" />
     <link rel="stylesheet" href="/assets/css/perfis.css" />
     <link rel="stylesheet" href="/assets/css/pages/escola/matriculas-1.css" />
+    <link rel="stylesheet" href="/assets/css/pages/transferencias.css" />
     <link rel="stylesheet" href="/assets/css/AppLayout.css" />
     <script src="/assets/js/tema-inicial.js"></script>
   </head>
@@ -583,7 +584,18 @@
         <main id="conteudo" tabindex="-1" data-scope-7xoob3d3>
           <div class="cabecalho-pagina surgir" data-scope-7xoob3d3>
             <h1 data-scope-7xoob3d3>Matrículas</h1>
-            <p class="suave" data-scope-7xoob3d3>Busque, filtre e cadastre matrículas</p>
+            <p class="suave" data-scope-7xoob3d3>
+              Consulte matrículas e solicitações demonstrativas de transferência.
+            </p>
+            <button
+              type="button"
+              class="btn btn-secundario"
+              id="mostrar-transferencias"
+              aria-controls="solicitacoes-transferencias"
+              aria-expanded="false"
+            >
+              Solicitações de transferências
+            </button>
           </div>
           <section class="card" data-scope-2vckpzip>
             <div class="ferramentas" data-scope-2vckpzip>
@@ -1452,6 +1464,170 @@
               </div>
             </form>
           </dialog>
+          <section
+            class="card transferencia-card"
+            id="solicitacoes-transferencias"
+            aria-labelledby="titulo-transferencias"
+            hidden
+          >
+            <div class="transferencia-cabecalho">
+              <h2 id="titulo-transferencias" tabindex="-1">Solicitações de transferências</h2>
+              <button type="button" class="btn btn-secundario" id="ocultar-transferencias">
+                Ocultar lista
+              </button>
+            </div>
+            <p>Pedidos de entrada para a E. E. Jardim das Mangabeiras.</p>
+            <p class="suave">
+              Exemplos fictícios, independentes das simulações do perfil Responsável. Nenhuma
+              transferência foi efetivada.
+            </p>
+            <p id="transferencias-resumo"></p>
+            <p id="transferencias-resultado" role="status" tabindex="-1"></p>
+            <div
+              class="transferencias-tabela"
+              role="region"
+              tabindex="0"
+              aria-label="Exemplos de solicitações de transferência"
+            >
+              <table>
+                <caption>
+                  4 solicitações de exemplo para a unidade
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Aluno / turma</th>
+                    <th scope="col">Responsável</th>
+                    <th scope="col">Escola de origem</th>
+                    <th scope="col">Data do pedido</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Motivo</th>
+                    <th scope="col">Análise</th>
+                  </tr>
+                </thead>
+                <tbody id="pedidos-transferencias">
+                  <tr data-transferencia-id="exemplo-1" data-situacao="Pendente">
+                    <th scope="row">Luiza Almeida<br />6º ano</th>
+                    <td>Renata Almeida</td>
+                    <td>Colégio Estadual Sergipe</td>
+                    <td>30/11/2026</td>
+                    <td><span>Pendente</span>Aguardando análise inicial</td>
+                    <td>Mudança de endereço da família.</td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-secundario"
+                        data-analisar-transferencia="exemplo-1"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-analise-transferencia"
+                        aria-label="Analisar transferência de Luiza Almeida"
+                      >
+                        Analisar
+                      </button>
+                    </td>
+                  </tr>
+                  <tr data-transferencia-id="exemplo-2" data-situacao="Em análise">
+                    <th scope="row">Gabriel Rocha<br />8º ano</th>
+                    <td>Paulo Rocha</td>
+                    <td>Colégio Estadual João Alves</td>
+                    <td>29/11/2026</td>
+                    <td><span>Em análise</span>Conferência dos dados escolares</td>
+                    <td>Proximidade da residência.</td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-secundario"
+                        data-analisar-transferencia="exemplo-2"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-analise-transferencia"
+                        aria-label="Analisar transferência de Gabriel Rocha"
+                      >
+                        Analisar
+                      </button>
+                    </td>
+                  </tr>
+                  <tr data-transferencia-id="exemplo-3" data-situacao="Aguardando documentos">
+                    <th scope="row">Sofia Martins<br />7º ano</th>
+                    <td>Camila Martins</td>
+                    <td>E. E. Professora Lúcia Santos</td>
+                    <td>28/11/2026</td>
+                    <td><span>Aguardando documentos</span>Histórico escolar pendente</td>
+                    <td>Mudança de município.</td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-secundario"
+                        data-analisar-transferencia="exemplo-3"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-analise-transferencia"
+                        aria-label="Analisar transferência de Sofia Martins"
+                      >
+                        Analisar
+                      </button>
+                    </td>
+                  </tr>
+                  <tr data-transferencia-id="exemplo-4" data-situacao="Aceita">
+                    <th scope="row">Davi Oliveira<br />9º ano</th>
+                    <td>Fernanda Oliveira</td>
+                    <td>Colégio Estadual Sergipe</td>
+                    <td>27/11/2026</td>
+                    <td><span>Aceita (simulação)</span>Sem efetivação de matrícula</td>
+                    <td>Alteração da rotina familiar.</td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-secundario"
+                        data-analisar-transferencia="exemplo-4"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-analise-transferencia"
+                        aria-label="Ver análise da transferência de Davi Oliveira"
+                      >
+                        Ver análise
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <dialog
+            id="dialogo-analise-transferencia"
+            class="transferencia-dialogo"
+            aria-labelledby="titulo-analise-transferencia"
+            aria-describedby="aviso-analise-transferencia"
+          >
+            <h2 id="titulo-analise-transferencia">Analisar transferência</h2>
+            <p id="aviso-analise-transferencia" class="suave">
+              Demonstração: aceitar ou negar altera somente este exemplo nesta página. Nenhuma
+              matrícula é alterada. As decisões são reiniciadas ao recarregar a página.
+            </p>
+            <dl id="detalhes-analise-transferencia" class="transferencia-detalhes"></dl>
+            <form id="form-analise-transferencia">
+              <label for="parecer-transferencia"
+                >Parecer da análise (opcional)<textarea
+                  id="parecer-transferencia"
+                  name="parecer"
+                  maxlength="500"
+                  rows="3"
+                  aria-describedby="parecer-transferencia-ajuda"
+                ></textarea>
+              </label>
+              <p id="parecer-transferencia-ajuda" class="suave">
+                Até 500 caracteres. Use somente informações fictícias.
+              </p>
+              <p id="erro-analise-transferencia" role="alert"></p>
+              <div class="transferencia-acoes">
+                <button type="button" class="btn btn-secundario" id="fechar-analise-transferencia">
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-secundario" name="decisao" value="Negada">
+                  Negar solicitação
+                </button>
+                <button type="submit" class="btn btn-primario" name="decisao" value="Aceita">
+                  Aceitar solicitação
+                </button>
+              </div>
+            </form>
+          </dialog>
         </main>
         <footer class="rodape suave" data-scope-7xoob3d3>
           EducaHub · Protótipo acadêmico — Residência de Software I · UNIT · Dados fictícios
@@ -1669,5 +1845,6 @@
     <div id="avisos" class="avisos" aria-live="polite"></div>
     <script type="module" src="/assets/js/app.js"></script>
     <script type="module" src="/assets/js/pages/escola/matriculas.js"></script>
+    <script type="module" src="/assets/js/pages/escola/transferencias.js"></script>
   </body>
 </html>

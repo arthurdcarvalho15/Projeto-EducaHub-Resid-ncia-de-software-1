@@ -13,7 +13,10 @@ export function ordenarHorarios(horarios = []) {
   );
 }
 
-export function renderizarGradeTurma(turma, { permitirRemocao = false } = {}) {
+export function renderizarGradeTurma(
+  turma,
+  { permitirRemocao = false, permitirEdicao = false, permitirAdicao = false } = {},
+) {
   const horarios = ordenarHorarios(turma.horarios);
   const limites = [...new Set(horarios.flatMap((h) => [h.inicio, h.fim]))].sort();
   const avisoExemplo = turma.exemploHorarios
@@ -26,10 +29,14 @@ export function renderizarGradeTurma(turma, { permitirRemocao = false } = {}) {
         .map((dia) => {
           if (horarios.some((h) => h.dia === dia && h.inicio < inicio && h.fim > inicio)) return '';
           const aula = horarios.find((h) => h.dia === dia && h.inicio === inicio);
+          if (!aula && turma.exemploHorarios && ['09:30', '15:30'].includes(inicio))
+            return '<td class="grade-vazia">Intervalo</td>';
+          if (!aula && permitirAdicao)
+            return `<td class="grade-vazia"><span aria-label="Sem aula">&mdash;</span><button type="button" class="btn btn-primario btn-adicionar-aula" data-acao="adicionar-horario" data-dia="${escapar(dia)}" data-inicio="${escapar(inicio)}" data-fim="${escapar(limites[i + 1])}">Adicionar aula</button></td>`;
           if (!aula)
             return `<td class="grade-vazia">${turma.exemploHorarios && ['09:30', '15:30'].includes(inicio) ? 'Intervalo' : '<span aria-label="Sem aula">—</span>'}</td>`;
           const duracao = limites.indexOf(aula.fim) - i;
-          return `<td rowspan="${duracao}" class="grade-aula"><strong>${escapar(aula.materia)}</strong><span>${escapar(aula.professor || 'Professor não informado')}</span><span class="grade-periodo">${escapar(aula.inicio)}–${escapar(aula.fim)}</span>${permitirRemocao ? `<button class="btn btn-secundario" type="button" data-acao="remover-horario" data-id="${escapar(aula.id)}" aria-label="Remover ${escapar(aula.materia)}, ${escapar(dia)}, ${escapar(aula.inicio)}">Remover aula</button>` : ''}</td>`;
+          return `<td rowspan="${duracao}" class="grade-aula"><strong>${escapar(aula.materia)}</strong><span>${escapar(aula.professor || 'Professor não informado')}</span><span class="grade-periodo">${escapar(aula.inicio)}–${escapar(aula.fim)}</span>${permitirEdicao ? `<button class="btn btn-secundario" type="button" data-acao="editar-horario" data-id="${escapar(aula.id)}">Editar horário</button>` : ''}${permitirRemocao ? `<button class="btn btn-secundario" type="button" data-acao="remover-horario" data-id="${escapar(aula.id)}" aria-label="Remover ${escapar(aula.materia)}, ${escapar(dia)}, ${escapar(aula.inicio)}">Remover aula</button>` : ''}</td>`;
         })
         .join('');
       return `<tr><th scope="row">${escapar(inicio)}–${escapar(limites[i + 1])}</th>${celulas}</tr>`;

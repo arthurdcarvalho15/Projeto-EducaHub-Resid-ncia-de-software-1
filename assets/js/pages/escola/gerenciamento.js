@@ -6,8 +6,6 @@ import {
   ocupacaoIndefinida,
   TURNOS,
 } from '../../services/gestao-escola.js';
-import { CHAVES } from '../../services/prototipo.js';
-import { salvarMateria } from './planejamento.js';
 import { renderizarRegistros } from './registros-aula.js';
 import { renderizarGradeTurma, renderizarHorariosTurmas } from './horarios.js';
 
@@ -25,13 +23,13 @@ const nomeAluno = (a) => (typeof a === 'string' ? a : a.nome);
 const ocupacaoTexto = (t) =>
   ocupacaoIndefinida(t)
     ? 'Ocupação não confirmada; lista antiga indisponível'
-    : `${alunosMatriculados(t).length} matriculados / ${t.capacidade ?? 'não informada'} de capacidade / ${t.capacidade ? Math.max(0, t.capacidade - alunosMatriculados(t).length) : '—'} vagas`;
+    : `${alunosMatriculados(t).length} matriculados / ${t.capacidade ? Math.max(0, t.capacidade - alunosMatriculados(t).length) : '—'} vagas`;
 
 export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
   const main = document.querySelector('main');
   main.classList.add('escola-gestao');
   main.innerHTML =
-    '<h1>Gestão de turmas</h1><p id="escola-status" role="status" tabindex="-1">Carregando os registros da escola…</p><div id="escola-paineis"></div>';
+    '<h1>Gestão de turmas</h1><p id="escola-status" role="status" tabindex="-1"></p><div id="escola-paineis"></div>';
   const $ = (id) => main.querySelector(`#${id}`);
   function avisar(mensagem, erro = false) {
     const aviso = $('escola-status');
@@ -60,34 +58,35 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
   const filtro = (id, rotulo, lista = []) =>
     `<label>${rotulo}<select id="${id}">${opcoes(lista, 'Todos')}</select></label>`;
   $('escola-paineis').innerHTML = `
-    <p id="unidade-escolar"></p><p class="suave">Simulação local com dados fictícios. Nenhum cadastro ou alteração é enviado à rede de ensino.</p>
-    <nav class="escola-acoes" aria-label="Áreas de gestão"><a class="btn btn-secundario" href="#turmas-escola">Turmas e anos letivos</a><a class="btn btn-secundario" href="#professores-escola">Professores e disciplinas</a>${distribuicao ? '<a class="btn btn-secundario" href="#distribuicao-escolar">Professores da turma</a><button class="btn btn-secundario" type="button" id="ver-todos-horarios" aria-controls="horarios-escola" aria-expanded="false">Visualizar horários de todas as turmas</button>' : '<a class="btn btn-secundario" href="/escola/gestao-turmas/">Gestão de turmas</a>'}</nav>
-    <section class="card prototipo-card" id="turmas-escola" aria-labelledby="titulo-turmas"><h2 id="titulo-turmas">Turmas da escola</h2>
-      <button type="button" class="btn btn-primario" id="nova-turma">Nova turma</button>
+    <p id="unidade-escolar"></p>
+    <nav class="escola-acoes" aria-label="Áreas de gestão"><button class="btn btn-secundario" type="button" data-secao="turmas-escola">Turmas e anos letivos</button>${distribuicao ? '<button class="btn btn-secundario" type="button" data-secao="distribuicao-escolar">Distribuição acadêmica</button><button class="btn btn-secundario" type="button" data-secao="alunos-escola">Lista de alunos</button><button class="btn btn-secundario" type="button" data-secao="horarios-escola">Visualizar horários de todas as turmas</button>' : '<a class="btn btn-secundario" href="/escola/gestao-turmas/">Gestão de turmas</a>'}<button type="button" class="btn btn-primario" id="nova-turma">Nova turma</button></nav>
+    <section class="card prototipo-card escola-secao" id="turmas-escola" aria-labelledby="titulo-turmas"><h2 id="titulo-turmas">Turmas da escola</h2>
       <div class="prototipo-form escola-filtros"><label>Pesquisar identificação<input id="turma-busca" type="search" /></label>${filtro('turma-ano', 'Ano letivo')}${filtro('turma-serie', 'Série')}${filtro('turma-turno', 'Turno', TURNOS)}${filtro('turma-situacao', 'Situação', ['Ativa', 'Planejada', 'Encerrada', 'Inativa'])}</div>
       <p id="turma-contagem" role="status"></p><p id="turmas-pendentes"></p>
-      <div class="escola-tabela" role="region" tabindex="0" aria-label="Turmas da unidade"><table><caption>Turmas por escola e período</caption><thead><tr><th scope="col">Identificação</th><th scope="col">Etapa / série</th><th scope="col">Turno</th><th scope="col">Ano letivo</th><th scope="col">Ocupação / capacidade / vagas</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="turmas-lista"></tbody></table></div><div id="consulta-grade" class="horario-turma" hidden><div class="grade-cabecalho"><h3 id="titulo-grade-consulta" tabindex="-1"></h3><button type="button" class="btn btn-secundario" data-acao="fechar-grade">Fechar grade</button></div><p id="resumo-grade-consulta"></p><div id="conteudo-grade-consulta"></div></div><div id="turma-editor" hidden></div>
-    </section>
-    <section class="card prototipo-card" id="professores-escola" aria-labelledby="titulo-professores"><h2 id="titulo-professores">Professores e disciplinas</h2>
-      <p>O cadastro e a designação de professores são realizados pela Secretaria de Educação. Nesta área, você pode consultar os profissionais vinculados à sua unidade escolar.</p>
-      <div class="prototipo-form escola-filtros"><label>Nome ou matrícula<input type="search" id="professor-busca" /></label>${filtro('professor-disciplina', 'Disciplina')}${filtro('professor-ano', 'Ano letivo')}${filtro('professor-situacao', 'Situação', ['Vigente', 'Futura', 'Vigência finalizada', 'Encerrada'])}</div>
-      <p id="professor-contagem" role="status"></p><div class="escola-tabela" role="region" tabindex="0" aria-label="Professores designados"><table><caption>Designações administrativas da unidade</caption><thead><tr><th scope="col">Professor / matrícula</th><th scope="col">Disciplina</th><th scope="col">Carga na unidade</th><th scope="col">Horas de grade / disponíveis</th><th scope="col">Ano / vigência</th><th scope="col">Situação</th><th scope="col">Consulta</th></tr></thead><tbody id="professores-lista"></tbody></table></div>
-      <p class="suave">Horas de grade são calculadas pela duração dos horários identificados, sem converter quantidade de aulas em jornada contratual. Designações futuras e encerradas não autorizam novas atribuições.</p><div id="professor-detalhes" hidden></div>
+      <div class="escola-tabela" role="region" tabindex="0" aria-label="Turmas da unidade"><table><caption>Turmas por escola e período</caption><thead><tr><th scope="col">Identificação</th><th scope="col">Etapa / série</th><th scope="col">Turno</th><th scope="col">Ano letivo</th><th scope="col">Matriculados / vagas</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="turmas-lista"></tbody></table></div><div id="consulta-grade" class="horario-turma" hidden><div class="grade-cabecalho"><h3 id="titulo-grade-consulta" tabindex="-1"></h3><button type="button" class="btn btn-secundario" data-acao="fechar-grade">Fechar grade</button></div><p id="resumo-grade-consulta"></p><div id="conteudo-grade-consulta"></div></div><div id="turma-editor" role="dialog" aria-modal="true" aria-label="Informações da turma" hidden></div>
     </section>
     ${
       distribuicao
-        ? `<section class="card prototipo-card" id="distribuicao-escolar" aria-labelledby="titulo-distribuicao"><h2 id="titulo-distribuicao">Distribuição acadêmica</h2>
+        ? `<section class="card prototipo-card escola-secao" id="distribuicao-escolar" aria-labelledby="titulo-distribuicao"><h2 id="titulo-distribuicao">Distribuição acadêmica</h2>
       <label>Selecione a turma da escola e do ano filtrado<select id="seletor-turma"></select></label><div id="painel-turma" hidden>
-      <p id="resumo-turma"></p><h3>Professores por disciplina</h3><ul id="atribuicoes"></ul>
-      <form id="atribuir-professor" class="prototipo-form"><label>Designação vigente<select name="designacao" required></select></label><button class="btn btn-secundario" type="submit">Atribuir professor à turma</button></form>
-      <h3 id="titulo-horario" tabindex="-1">Horário da turma</h3><button type="button" class="btn btn-primario" id="criar-horario" aria-controls="editor-horario" aria-expanded="false">Criar horário da turma</button><div id="editor-horario" hidden><p>Adicione uma aula por vez. Primeiro atribua o professor responsável pela disciplina à turma.</p><form id="form-horario" class="prototipo-form"><label>Dia<select name="dia" required>${opcoes(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'])}</select></label><label>Início<input name="inicio" type="time" required /></label><label>Fim<input name="fim" type="time" required /></label><label>Disciplina atribuída<select name="materia" required></select></label><button type="submit" class="btn btn-secundario">Adicionar aula à grade</button></form></div><div id="grade-turma"></div>
-      <h3>Alunos da turma</h3><p>Lista de matrículas efetivas da turma. Solicitações de pré-matrícula não são incorporadas automaticamente.</p><form id="form-aluno" class="prototipo-form-inline"><label>Nome fictício do aluno<input name="nome" required /></label><button type="submit" class="btn btn-secundario">Adicionar aluno à turma</button></form><ul id="alunos-turma"></ul><div class="prototipo-form"><label>Realocar selecionados para outra turma do mesmo ano<select id="turma-destino"></select></label><button class="btn btn-secundario" type="button" id="realocar-alunos">Realocar selecionados</button><button class="btn btn-secundario" type="button" id="remover-alunos">Remover selecionados da turma</button></div>
+      <p id="resumo-turma"></p><h3>Professores por disciplina</h3><p class="suave">Escolha uma disciplina e o professor que ficará responsável por ela. A troca atualiza também as aulas já lançadas; a remoção mantém a aula, mas deixa o professor em aberto.</p><ul id="atribuicoes"></ul>
+      <form id="atribuir-professor" class="prototipo-form"><label>Disciplina<select name="materia" required></select></label><label>Professor<select name="designacao" required></select></label><button class="btn btn-secundario" type="submit">Salvar alocação</button></form>
+      <h3 id="titulo-horario" tabindex="-1">Horário da turma</h3><button type="button" class="btn btn-primario" id="criar-horario" aria-controls="editor-horario" aria-expanded="false">Criar horário da turma</button><div id="editor-horario" hidden><p>Adicione ou edite uma aula. Selecione também o professor responsável pela disciplina.</p><form id="form-horario" class="prototipo-form"><label>Dia<select name="dia" required>${opcoes(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'])}</select></label><label>Início<input name="inicio" type="time" required /></label><label>Fim<input name="fim" type="time" required /></label><label>Disciplina atribuída<select name="materia" required></select></label><label>Professor da disciplina<select name="designacao" required></select></label><button type="submit" class="btn btn-secundario">Salvar horário</button><button type="button" class="btn btn-secundario" data-acao="fechar-editor-horario">Cancelar</button></form></div><div id="grade-turma"></div>
+      <h3>Alunos da turma</h3><p>Lista de matrículas efetivas da turma. Solicitações de pré-matrícula não são incorporadas automaticamente.</p><form id="form-aluno" class="prototipo-form-inline"><label>Nome fictício do aluno<input name="nome" required /></label><button type="submit" class="btn btn-secundario">Adicionar aluno à turma</button></form><ul id="alunos-turma"></ul><div class="prototipo-form"><label>Realocar selecionados para outra turma da mesma série e ano<select id="turma-destino"></select></label><button class="btn btn-secundario" type="button" id="realocar-alunos">Realocar selecionados</button><button class="btn btn-secundario" type="button" id="remover-alunos">Remover selecionados da turma</button></div>
       <h3>Aulas e observações registradas</h3><p>Consulta do histórico existente; nenhum registro de aula é editado nesta área.</p><ul id="registros-escola"></ul>
       </div></section>
-      <section class="card prototipo-card" id="horarios-escola" aria-labelledby="titulo-horarios-escola" hidden><h2 id="titulo-horarios-escola" tabindex="-1">Horários de todas as turmas</h2><p>Todas as turmas da unidade, organizadas por ano, independentemente dos filtros da lista acima.</p><div id="grades-escola"></div></section>
-      <section class="card prototipo-card"><h2>Informações das matérias</h2><form class="prototipo-form" id="form-materia"><label>Matéria<input name="nome" required /></label><label>Carga semanal em aulas<input name="aulasSemana" type="number" min="1" max="40" required /></label><label>Descrição / objetivos<textarea name="descricao"></textarea></label><button class="btn btn-secundario" type="submit">Salvar informações da matéria</button></form><ul id="materias-lista"></ul></section>`
+      <section class="card prototipo-card escola-secao" id="alunos-escola" aria-labelledby="titulo-alunos-escola"><h2 id="titulo-alunos-escola">Lista de alunos por turma</h2><p>Selecione uma turma para consultar os alunos matriculados nesta unidade escolar.</p><label>Selecione a turma da escola e do ano filtrado<select id="seletor-alunos-turma"></select></label><div id="painel-alunos" hidden><p id="resumo-alunos-turma"></p><div class="prototipo-form-inline lista-alunos-controles"><label>Alocar selecionados para outra turma da mesma série e ano<select id="turma-destino-alunos"></select></label><button class="btn btn-secundario" type="button" id="realocar-alunos-lista">Alocar selecionados</button></div><div class="escola-tabela lista-alunos-turma" role="region" tabindex="0" aria-label="Alunos matriculados da turma"><table><caption>Alunos matriculados</caption><thead><tr><th scope="col">Selecionar</th><th scope="col">Nº</th><th scope="col">Aluno</th><th scope="col">Situação</th></tr></thead><tbody id="lista-alunos-turma"></tbody></table></div></div></section>
+      <section class="card prototipo-card escola-secao" id="horarios-escola" aria-labelledby="titulo-horarios-escola"><h2 id="titulo-horarios-escola" tabindex="-1">Horários de todas as turmas</h2><p>Todas as turmas da unidade, organizadas por ano, independentemente dos filtros da lista acima.</p><div id="grades-escola"></div></section>
+      `
         : ''
     }`;
+  const mostrarSecao = (id, focar = true) => {
+    main.querySelectorAll('.escola-secao').forEach((secao) => {
+      secao.hidden = secao.id !== id;
+    });
+    if (focar) main.querySelector(`[data-secao="${id}"]`)?.focus();
+  };
+  mostrarSecao('turmas-escola', false);
   const preencher = (id, valores) => {
     const select = $(id),
       valor = select.value;
@@ -96,14 +95,101 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
   };
   let escolaRenderizada = servico.contexto().escola.id;
   let turmaGradeId = '';
+  let horarioEditandoId = '';
   function renderConsultaGrade() {
     const t = servico.turmas().find((turma) => turma.id === turmaGradeId);
+    const cabecalhoGrade = $('consulta-grade').querySelector(':scope > .grade-cabecalho'),
+      fecharGrade = $('consulta-grade').querySelector('[data-acao="fechar-grade"]');
+    if (cabecalhoGrade && fecharGrade && fecharGrade.parentElement !== cabecalhoGrade)
+      cabecalhoGrade.append(fecharGrade);
     $('consulta-grade').hidden = !t;
     if (!t) return;
+    if (!$('editar-grade-modal')) {
+      $('consulta-grade')
+        .querySelector('.grade-cabecalho')
+        .insertAdjacentHTML(
+          'afterbegin',
+          '<button type="button" class="btn btn-primario" id="editar-grade-modal" data-acao="editar-grade-modal">Editar horário</button>',
+        );
+    }
     $('titulo-grade-consulta').textContent = `Horário de ${t.nome}`;
     $('resumo-grade-consulta').textContent =
       `${anoTurma(t) ?? 'Sem ano definido'} · ${t.turno || 'Turno não informado'} · ${t.sala || 'Sala não definida'}`;
-    $('conteudo-grade-consulta').innerHTML = renderizarGradeTurma(t);
+    const gradeEditavel = servico.emAberto(t),
+      possuiAulas = Boolean(t.horarios?.length),
+      acaoGrade = $('editar-grade-modal');
+    acaoGrade.hidden = !gradeEditavel;
+    acaoGrade.textContent = possuiAulas ? 'Editar horário' : 'Adicionar aula';
+    acaoGrade.dataset.acao = possuiAulas ? 'editar-grade-modal' : 'criar-horario-modal';
+    $('conteudo-grade-consulta').innerHTML =
+      `${renderizarGradeTurma(t, { permitirAdicao: gradeEditavel })}<div id="lista-edicao-horario" class="lista-edicao-horario" hidden><div class="grade-cabecalho"><h4>Selecione uma aula para editar ou remover</h4><button type="button" class="btn btn-primario" data-acao="criar-horario-modal">Adicionar aula</button></div>${(
+        t.horarios ?? []
+      )
+        .map(
+          (aula) =>
+            `<div class="item-edicao-horario"><span>${escapar(aula.dia)} · ${escapar(aula.inicio)}–${escapar(aula.fim)} · ${escapar(aula.materia)} · ${escapar(aula.professor || 'Professor não informado')}</span><span><button type="button" class="btn btn-secundario" data-acao="editar-horario" data-id="${escapar(aula.id)}">Editar aula</button><button type="button" class="btn btn-secundario" data-acao="remover-horario" data-id="${escapar(aula.id)}">Remover aula</button></span></div>`,
+        )
+        .join('')}</div>`;
+  }
+  function preencherProfessoresHorario() {
+    const turma = servico.obter($('seletor-turma').value),
+      materia = $('form-horario').elements.materia.value,
+      select = $('form-horario').elements.designacao;
+    if (!turma || !materia) {
+      select.innerHTML = '<option value="">Selecione a disciplina primeiro</option>';
+      return;
+    }
+    const designacoes = servico
+      .professores({ ano: anoTurma(turma), situacao: 'Vigente', disciplina: materia })
+      .filter((d) => d.elegivel)
+      .filter((d) => {
+        const alocados = Object.entries(turma.professores ?? {})
+          .filter(([disciplina]) => disciplina !== materia)
+          .map(([, professor]) =>
+            typeof professor === 'object'
+              ? professor.designacaoId || professor.professorId || professor.id
+              : professor,
+          );
+        return !alocados.includes(d.designacaoId) && !alocados.includes(d.professorId);
+      });
+    select.innerHTML =
+      '<option value="">Selecione o professor</option>' +
+      designacoes
+        .map(
+          (d) =>
+            `<option value="${escapar(d.designacaoId)}">${escapar(d.nome)} · ${escapar(d.matricula)}</option>`,
+        )
+        .join('');
+    const atual = select.dataset.valor || turma.designacoes?.[materia] || '';
+    if ([...select.options].some((opcao) => opcao.value === String(atual)))
+      select.value = String(atual);
+    select.querySelectorAll('option').forEach((option) => {
+      option.textContent = option.textContent.replace(/\s+Â·\s*$/, '');
+    });
+    delete select.dataset.valor;
+  }
+  function preencherProfessoresAtribuicao() {
+    const turma = servico.obter($('seletor-turma').value),
+      materia = $('atribuir-professor').elements.materia.value,
+      select = $('atribuir-professor').elements.designacao;
+    if (!turma || !materia) {
+      select.innerHTML = '<option value="">Selecione a disciplina primeiro</option>';
+      return;
+    }
+    const designacoes = servico
+      .professores({ ano: anoTurma(turma), situacao: 'Vigente', disciplina: materia })
+      .filter((d) => d.elegivel);
+    select.innerHTML =
+      '<option value="">Selecione o professor</option>' +
+      designacoes
+        .map(
+          (d) =>
+            `<option value="${escapar(d.designacaoId)}">${escapar(d.nome)} · ${escapar(d.matricula)}</option>`,
+        )
+        .join('');
+    select.querySelectorAll('option').forEach((option) => {
+      option.textContent = option.textContent.replace(/\s+Â·\s*$/, '');
+    });
   }
   function renderizar() {
     const ctx = servico.contexto();
@@ -143,7 +229,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     $('turmas-lista').innerHTML = visiveis
       .map(
         (t) =>
-          `<tr><th scope="row">${escapar(t.nome)}</th><td>${escapar(t.etapa || 'Etapa não informada')}<br>${escapar(t.serie || 'Série não informada')}</td><td>${escapar(t.turno)}</td><td>${anoTurma(t) ?? 'Sem ano definido'}</td><td>${escapar(ocupacaoTexto(t))}</td><td>${escapar(t.situacao || 'Ativa')}</td><td><div class="turma-acoes" role="group" aria-label="Ações de ${escapar(t.nome)}">${distribuicao ? `<div class="turma-acoes-principais">${botao('ver-horario', t.id, 'Visualizar horário')}${servico.emAberto(t) ? botao('criar-horario', t.id, 'Criar horário') : ''}</div>${botao('professores-turma', t.id, 'Professores e disciplinas')}` : ''}<details class="turma-mais-acoes"><summary>Mais ações</summary><div class="turma-acoes-secundarias">${botao('ver-turma', t.id, 'Detalhes da turma')}${servico.emAberto(t) || !anoTurma(t) ? botao('editar-turma', t.id, 'Editar turma') : ''}${servico.emAberto(t) ? botao('encerrar-turma', t.id, 'Encerrar turma') + botao('inativar-turma', t.id, 'Inativar turma') : ''}</div></details></div></td></tr>`,
+          `<tr><th scope="row">${escapar(t.nome)}</th><td>${escapar(t.etapa || 'Etapa não informada')}<br>${escapar(t.serie || 'Série não informada')}</td><td>${escapar(t.turno)}</td><td>${anoTurma(t) ?? 'Sem ano definido'}</td><td class="ocupacao-turma">${escapar(ocupacaoTexto(t))}</td><td>${escapar(t.situacao || 'Ativa')}</td><td><div class="turma-acoes" role="group" aria-label="Ações de ${escapar(t.nome)}">${distribuicao ? botao('ver-horario', t.id, 'Visualizar horário') : ''}${servico.emAberto(t) ? `<div class="turma-acoes-secundarias">${botao('encerrar-turma', t.id, 'Encerrar turma')}</div>` : ''}${botao('ver-turma', t.id, 'Detalhes da turma')}${servico.emAberto(t) ? botao('inativar-turma', t.id, 'Inativar turma') : ''}</div></td></tr>`,
       )
       .join('');
     $('turma-contagem').textContent = visiveis.length
@@ -154,34 +240,6 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     $('turmas-pendentes').textContent = pendentes
       ? `${pendentes} registro(s) antigo(s) sem unidade identificada foram preservados e não estão disponíveis nesta escola. Regularização de origem depende da equipe responsável pelos dados.`
       : '';
-    const todos = servico.professores({ situacao: '' });
-    preencher('professor-ano', [
-      ...anos.map((a) => String(a.ano)),
-      ...todos.map((p) => String(p.ano)),
-    ]);
-    preencher(
-      'professor-disciplina',
-      todos.map((p) => p.disciplina),
-    );
-    const docentes = servico.professores({
-      ano: $('professor-ano').value,
-      situacao: $('professor-situacao').value,
-      busca: $('professor-busca').value,
-      disciplina: $('professor-disciplina').value,
-    });
-    $('professores-lista').innerHTML = docentes
-      .map((d) => {
-        const grade = servico.cargaAcademica(d);
-        return `<tr><th scope="row">${escapar(d.nome)}<br>${escapar(d.matricula)}</th><td>${escapar(d.disciplina)}</td><td>${escapar(d.cargaHoraria)} h/semana</td><td>${grade === null ? 'Indisponível' : `${grade.toFixed(2)} h de grade / ${(d.cargaHoraria - grade).toFixed(2)} h disponíveis`}</td><td>${d.ano}<br>${escapar(d.inicio)} a ${escapar(d.fim)}</td><td>${escapar(d.situacao)}</td><td>${botao('ver-professor', d.designacaoId, 'Detalhes profissionais')}</td></tr>`;
-      })
-      .join('');
-    $('professor-contagem').textContent = docentes.length
-      ? `${new Set(docentes.map((p) => p.professorId)).size} professor(es), ${docentes.length} designação(ões).`
-      : !todos.length
-        ? 'Nenhum professor foi designado para esta unidade escolar no período selecionado.'
-        : $('professor-ano').value && !todos.some((p) => String(p.ano) === $('professor-ano').value)
-          ? 'Nenhum professor foi encontrado para o ano letivo selecionado.'
-          : 'Nenhum professor foi designado para esta unidade escolar no período selecionado.';
     if (distribuicao) {
       const atual = $('seletor-turma').value;
       $('seletor-turma').innerHTML =
@@ -194,8 +252,18 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
           .join('');
       if (visiveis.some((t) => t.id === atual)) $('seletor-turma').value = atual;
       renderDistribuicao();
+      const atualAlunos = $('seletor-alunos-turma').value;
+      $('seletor-alunos-turma').innerHTML =
+        '<option value="">Selecione</option>' +
+        visiveis
+          .map(
+            (t) =>
+              `<option value="${escapar(t.id)}">${escapar(t.nome)} · ${anoTurma(t) ?? 'sem ano'} · ${escapar(t.turno)}</option>`,
+          )
+          .join('');
+      if (visiveis.some((t) => t.id === atualAlunos)) $('seletor-alunos-turma').value = atualAlunos;
+      renderListaAlunos();
       $('grades-escola').innerHTML = renderizarHorariosTurmas(turmas);
-      renderMaterias();
     }
   }
   function abrirTurma(id, consulta = false) {
@@ -204,7 +272,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       ofertas = servico.ofertas(),
       painel = $('turma-editor');
     painel.hidden = false;
-    painel.innerHTML = `<h3 tabindex="-1">${consulta ? 'Detalhes da turma' : id ? 'Editar turma' : 'Nova turma'}</h3><p>Unidade: ${escapar(servico.contexto().escola.nome)}. Campos com * são obrigatórios. A escola não altera o calendário global.</p><form id="form-turma"><fieldset ${consulta ? 'disabled' : ''}><legend>Informações da turma</legend><div class="prototipo-form">
+    painel.innerHTML = `<div class="escola-modal-conteudo${consulta ? ' escola-modal-consulta' : ''}"><h3 tabindex="-1">${consulta ? 'Detalhes da turma' : id ? 'Editar turma' : 'Nova turma'}</h3><p>Unidade: ${escapar(servico.contexto().escola.nome)}. Campos com * são obrigatórios. A escola não altera o calendário global.</p><form id="form-turma"><fieldset ${consulta ? 'disabled' : ''}><legend>Informações da turma</legend><div class="prototipo-form">
       <label>Ano letivo *<select name="ano" required><option value="">Selecione</option>${periodos
         .filter((a) => consulta || (a.situacao !== 'Encerrado' && a.habilitado))
         .map((a) => `<option value="${a.ano}">${a.ano} · ${escapar(a.situacao)}</option>`)
@@ -220,7 +288,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
           );
         }),
       )}</select></label><label>Capacidade máxima *<input name="capacidade" type="number" min="1" step="1" required /></label><label>Sala<input name="sala" /></label><label>Observações<textarea name="observacoes" maxlength="2000"></textarea></label><label>Situação *<select name="situacao" required>${opcoes(consulta ? ['Ativa', 'Planejada', 'Encerrada', 'Inativa'] : ['Ativa', 'Planejada'])}</select></label>
-    </div></fieldset>${consulta ? '' : '<button class="btn btn-primario" type="submit">Salvar turma</button>'} <button class="btn btn-secundario" type="button" data-fechar="turma-editor">${consulta ? 'Fechar' : 'Cancelar'}</button></form>`;
+    </div></fieldset>${consulta ? '' : '<button class="btn btn-primario" type="submit">Salvar turma</button>'} ${consulta ? '' : '<button class="btn btn-secundario" type="button" data-fechar="turma-editor">Cancelar</button>'}</form>${consulta ? `<div class="turma-modal-acoes"><button class="btn btn-secundario" type="button" data-fechar="turma-editor">Fechar</button>${servico.emAberto(t) || !anoTurma(t) ? botao('editar-turma', id, 'Editar turma') : ''}</div>` : ''}</div>`;
     const form = $('form-turma'),
       el = (n) => form.elements.namedItem(n);
     const series = () => {
@@ -243,6 +311,17 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         }
       }
     el('etapa').addEventListener('change', series);
+    if (consulta)
+      form.querySelectorAll('input, select, textarea').forEach((controle) => {
+        const valor =
+          controle instanceof HTMLSelectElement
+            ? controle.selectedOptions[0]?.textContent
+            : controle.value;
+        const texto = document.createElement('span');
+        texto.className = 'campo-somente-leitura';
+        texto.textContent = valor || 'Não informado';
+        controle.replaceWith(texto);
+      });
     const escolaDoFormulario = servico.contexto().escola.id;
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -276,26 +355,39 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       $(formId)
         .querySelectorAll('input,select,button')
         .forEach((el) => (el.disabled = !aberta));
-    $('atribuicoes').innerHTML =
-      Object.entries(t.professores ?? {})
-        .map(
-          ([disciplina, p]) =>
-            `<li>${escapar(disciplina)}: ${escapar(typeof p === 'object' ? p.nome : p)} ${aberta ? `<button class="btn btn-secundario" type="button" data-acao="remover-professor" data-disciplina="${escapar(disciplina)}">Remover atribuição</button>` : ''}</li>`,
-        )
-        .join('') || '<li>Nenhum professor atribuído.</li>';
     const designacoes = servico
       .professores({ ano: anoTurma(t), situacao: 'Vigente' })
       .filter((d) => d.elegivel);
+    const disciplinas = [
+      ...new Set([
+        ...Object.keys(t.professores ?? {}),
+        ...(t.horarios ?? []).map((aula) => aula.materia),
+        ...designacoes.map((d) => d.disciplina),
+      ]),
+    ]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('atribuicoes').innerHTML =
+      disciplinas
+        .map((disciplina) => {
+          const professorAtual = t.professores?.[disciplina];
+          const nomeProfessor =
+            typeof professorAtual === 'object' ? professorAtual.nome : professorAtual;
+          return `<li><span><strong>${escapar(disciplina)}</strong>: ${escapar(nomeProfessor || 'Nenhum professor alocado')}</span>${aberta ? (nomeProfessor ? `<button class="btn btn-secundario" type="button" data-acao="remover-professor" data-disciplina="${escapar(disciplina)}">Remover</button>` : `<button class="btn btn-secundario" type="button" data-acao="adicionar-professor" data-disciplina="${escapar(disciplina)}">Adicionar professor</button>`) : ''}</li>`;
+        })
+        .join('') || '<li>Nenhuma disciplina disponível para alocação.</li>';
+    $('atribuir-professor').elements.materia.innerHTML = opcoes(
+      disciplinas,
+      'Selecione a disciplina',
+    );
     $('atribuir-professor').elements.designacao.innerHTML =
-      '<option value="">Selecione uma designação vigente</option>' +
-      designacoes
-        .map(
-          (d) =>
-            `<option value="${escapar(d.designacaoId)}">${escapar(d.nome)} · ${escapar(d.disciplina)} · ${d.cargaHoraria} h na unidade</option>`,
-        )
-        .join('');
-    $('form-horario').elements.materia.innerHTML = opcoes(Object.keys(t.professores ?? {}));
-    $('grade-turma').innerHTML = renderizarGradeTurma(t, { permitirRemocao: aberta });
+      '<option value="">Selecione a disciplina primeiro</option>';
+    $('form-horario').elements.materia.innerHTML = opcoes(disciplinas);
+    preencherProfessoresHorario();
+    $('grade-turma').innerHTML = renderizarGradeTurma(t, {
+      permitirRemocao: aberta,
+      permitirEdicao: aberta,
+    });
     const matriculados = alunosMatriculados(t);
     $('alunos-turma').innerHTML =
       (t.alunosLista ?? [])
@@ -312,7 +404,13 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       '<option value="">Selecione</option>' +
       servico
         .turmas()
-        .filter((d) => d.id !== t.id && anoTurma(d) === anoTurma(t) && servico.emAberto(d))
+        .filter(
+          (d) =>
+            d.id !== t.id &&
+            anoTurma(d) === anoTurma(t) &&
+            d.serie === t.serie &&
+            servico.emAberto(d),
+        )
         .map(
           (d) =>
             `<option value="${escapar(d.id)}">${escapar(d.nome)} · ${escapar(d.turno)}</option>`,
@@ -321,28 +419,78 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     $('realocar-alunos').disabled = $('remover-alunos').disabled = !aberta;
     renderizarRegistros(servico, t, $('registros-escola'));
   }
-  function renderMaterias() {
-    const materias = JSON.parse(localStorage.getItem(CHAVES.materias) ?? '[]');
-    $('materias-lista').innerHTML = materias
-      .map(
-        (m) =>
-          `<li>${escapar(m.nome)} · ${escapar(m.aulasSemana)} aula(s) por semana · ${escapar(m.descricao)}</li>`,
-      )
-      .join('');
+  function renderListaAlunos() {
+    const id = $('seletor-alunos-turma').value;
+    $('painel-alunos').hidden = !id;
+    if (!id) return;
+    const t = servico.obter(id),
+      alunos = alunosMatriculados(t),
+      aberta = servico.emAberto(t);
+    $('resumo-alunos-turma').textContent =
+      `${t.nome} · ${anoTurma(t) ?? 'ano não definido'} · ${alunos.length} aluno(s) matriculado(s) · capacidade ${t.capacidade ?? 'não informada'}`;
+    $('turma-destino-alunos').innerHTML =
+      '<option value="">Selecione a turma de destino</option>' +
+      servico
+        .turmas()
+        .filter(
+          (destino) =>
+            destino.id !== t.id &&
+            anoTurma(destino) === anoTurma(t) &&
+            destino.serie === t.serie &&
+            servico.emAberto(destino),
+        )
+        .map(
+          (destino) =>
+            `<option value="${escapar(destino.id)}">${escapar(destino.nome)} · ${escapar(destino.turno)} · ${Math.max(0, Number(destino.capacidade) - alunosMatriculados(destino).length)} vagas</option>`,
+        )
+        .join('');
+    $('turma-destino-alunos').disabled = $('realocar-alunos-lista').disabled = !aberta;
+    $('lista-alunos-turma').innerHTML = alunos.length
+      ? alunos
+          .map(
+            (aluno, i) =>
+              `<tr><td><input type="checkbox" name="aluno-lista-selecionado" value="${i}" ${aberta ? '' : 'disabled'} aria-label="Selecionar ${escapar(nomeAluno(aluno))}" /></td><th scope="row">${i + 1}</th><td>${escapar(nomeAluno(aluno))}</td><td>${escapar(typeof aluno === 'object' ? aluno.situacao || 'Matriculado' : 'Matriculado')}</td></tr>`,
+          )
+          .join('')
+      : '<tr><td colspan="4">Nenhum aluno matriculado nesta turma.</td></tr>';
   }
   const selecionados = () =>
     [...main.querySelectorAll('[name="aluno-selecionado"]:checked')].map((el) => Number(el.value));
-  $('nova-turma').addEventListener('click', () => executar(() => abrirTurma()));
+  $('nova-turma').addEventListener('click', () =>
+    executar(() => {
+      mostrarSecao('turmas-escola', false);
+      abrirTurma();
+    }),
+  );
   main
     .querySelectorAll('.escola-filtros input,.escola-filtros select')
     .forEach((el) =>
       el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => executar(renderizar)),
     );
   main.addEventListener('click', (event) => {
+    const secao = event.target.closest('[data-secao]');
+    if (secao) {
+      mostrarSecao(secao.dataset.secao);
+      return;
+    }
     const fechar = event.target.closest('[data-fechar]');
     if (fechar) {
       $(fechar.dataset.fechar).hidden = true;
       $('nova-turma').focus();
+      return;
+    }
+    if (event.target.closest('[data-acao="fechar-editor-horario"]')) {
+      const gradeAberta = Boolean(turmaGradeId);
+      $('editor-horario').hidden = true;
+      $('criar-horario').setAttribute('aria-expanded', 'false');
+      if (gradeAberta) {
+        renderConsultaGrade();
+        $('consulta-grade').hidden = false;
+        $('titulo-grade-consulta').focus();
+      } else {
+        $('consulta-grade').hidden = true;
+        $('nova-turma').focus();
+      }
       return;
     }
     const btn = event.target.closest('[data-acao]');
@@ -353,7 +501,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         turmaGradeId = id;
         renderConsultaGrade();
         $('titulo-grade-consulta').focus();
-        $('consulta-grade').scrollIntoView({ block: 'start' });
+        $('consulta-grade').hidden = false;
       }
       if (acao === 'fechar-grade') {
         $('consulta-grade').hidden = true;
@@ -363,8 +511,46 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         turmaGradeId = '';
         (origem ?? $('nova-turma')).focus();
       }
+      if (acao === 'editar-grade-modal') {
+        const turma = servico.obter(turmaGradeId),
+          gradeAtual = $('conteudo-grade-consulta').querySelector('.grade-semanal');
+        if (turma && gradeAtual) {
+          gradeAtual.insertAdjacentHTML(
+            'beforebegin',
+            renderizarGradeTurma(turma, { permitirAdicao: true }),
+          );
+          gradeAtual.remove();
+        }
+        $('lista-edicao-horario').hidden = false;
+        $('lista-edicao-horario')
+          .querySelector('.grade-cabecalho')
+          .append($('consulta-grade').querySelector('[data-acao="fechar-grade"]'));
+        btn.hidden = true;
+        $('lista-edicao-horario').querySelector('button')?.focus();
+      }
+      if (['criar-horario-modal', 'adicionar-horario'].includes(acao)) {
+        const turmaId = turmaGradeId;
+        mostrarSecao('distribuicao-escolar', false);
+        if (turmaId) $('turmas-escola').hidden = false;
+        $('seletor-turma').value = turmaId;
+        horarioEditandoId = '';
+        renderDistribuicao();
+        $('form-horario').reset();
+        preencherProfessoresHorario();
+        if (btn.dataset.dia) {
+          $('form-horario').elements.dia.value = btn.dataset.dia;
+          $('form-horario').elements.inicio.value = btn.dataset.inicio;
+          $('form-horario').elements.fim.value = btn.dataset.fim;
+        }
+        $('form-horario').querySelector('button[type="submit"]').textContent = 'Salvar horário';
+        $('editor-horario').hidden = false;
+        $('criar-horario').setAttribute('aria-expanded', 'true');
+        $('form-horario').elements.dia.focus();
+      }
       if (['criar-horario', 'professores-turma'].includes(acao)) {
+        mostrarSecao('distribuicao-escolar', false);
         $('seletor-turma').value = id;
+        horarioEditandoId = '';
         renderDistribuicao();
         $('editor-horario').hidden = acao !== 'criar-horario';
         $('criar-horario').setAttribute('aria-expanded', String(acao === 'criar-horario'));
@@ -373,33 +559,56 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         alvo.scrollIntoView({ block: 'center' });
         if (acao === 'criar-horario') $('form-horario').elements.dia.focus();
       }
+      if (acao === 'editar-horario') {
+        const turmaId = turmaGradeId || $('seletor-turma').value;
+        mostrarSecao('distribuicao-escolar', false);
+        if (turmaGradeId) $('turmas-escola').hidden = false;
+        $('seletor-turma').value = turmaId;
+        const turma = servico.obter($('seletor-turma').value),
+          horario = turma?.horarios?.find((item) => item.id === id);
+        if (!horario) throw new Error('Não foi possível localizar o horário selecionado.');
+        horarioEditandoId = id;
+        renderDistribuicao();
+        const form = $('form-horario');
+        form.elements.dia.value = horario.dia;
+        form.elements.inicio.value = horario.inicio;
+        form.elements.fim.value = horario.fim;
+        form.elements.materia.value = horario.materia;
+        form.elements.designacao.dataset.valor =
+          horario.designacaoId || turma.designacoes?.[horario.materia] || '';
+        preencherProfessoresHorario();
+        $('editor-horario').hidden = false;
+        $('criar-horario').setAttribute('aria-expanded', 'true');
+        form.querySelector('button[type="submit"]').textContent = 'Atualizar horário';
+        form.elements.dia.focus();
+      }
       if (acao === 'ver-turma') abrirTurma(id, true);
       if (acao === 'editar-turma') abrirTurma(id);
+      if (acao === 'adicionar-professor') {
+        $('atribuir-professor').elements.materia.value = btn.dataset.disciplina;
+        preencherProfessoresAtribuicao();
+        $('atribuir-professor').elements.designacao.focus();
+      }
       if (
         ['encerrar-turma', 'inativar-turma'].includes(acao) &&
         window.confirm('Confirmar a alteração de situação? O histórico será preservado.')
       ) {
+        $('turma-editor').hidden = true;
         servico.encerrarTurma(id, acao === 'encerrar-turma' ? 'Encerrada' : 'Inativa');
         renderizar();
         avisar('Situação da turma atualizada. Histórico preservado.');
       }
-      if (acao === 'ver-professor') {
-        const p = servico.professores({ situacao: '' }).find((p) => p.designacaoId === id);
-        if (!p)
-          throw new Error('Não foi possível localizar os registros de professores designados.');
-        $('professor-detalhes').hidden = false;
-        $('professor-detalhes').innerHTML =
-          `<h3 tabindex="-1">Detalhes profissionais</h3><p>${escapar(p.nome)} · Matrícula ${escapar(p.matricula)} · ${escapar(p.disciplina)} · ${p.cargaHoraria} horas semanais nesta unidade · ${escapar(p.situacao)} · ${p.ano}</p><button class="btn btn-secundario" type="button" data-fechar="professor-detalhes">Fechar</button>`;
-        $('professor-detalhes h3')?.focus();
-      }
       if (acao === 'remover-professor') {
-        servico.removerProfessor($('seletor-turma').value, btn.dataset.disciplina);
+        servico.desvincularProfessor($('seletor-turma').value, btn.dataset.disciplina);
         renderizar();
-        avisar('Atribuição removida. Registros anteriores preservados.');
+        avisar(
+          'Professor removido da disciplina. As aulas permanecem na grade para receber nova alocação.',
+        );
       }
       if (acao === 'remover-horario') {
-        servico.removerHorario($('seletor-turma').value, id);
+        servico.removerHorario($('seletor-turma').value || turmaGradeId, id);
         renderizar();
+        renderConsultaGrade();
         avisar('Horário removido da grade. Histórico preservado.');
       }
     });
@@ -409,44 +618,79 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       executar(() => {
         $('editor-horario').hidden = true;
         $('criar-horario').setAttribute('aria-expanded', 'false');
+        horarioEditandoId = '';
+        $('form-horario').reset();
         renderDistribuicao();
       }),
     );
+    $('seletor-alunos-turma').addEventListener('change', () => executar(renderListaAlunos));
+    $('realocar-alunos-lista').addEventListener('click', () =>
+      executar(() => {
+        const origemId = $('seletor-alunos-turma').value,
+          origem = servico.obter(origemId),
+          alunos = alunosMatriculados(origem),
+          selecionados = [...main.querySelectorAll('[name="aluno-lista-selecionado"]:checked')].map(
+            (el) => Number(el.value),
+          ),
+          destinoId = $('turma-destino-alunos').value;
+        if (!selecionados.length) throw new Error('Selecione pelo menos um aluno.');
+        if (!destinoId) throw new Error('Selecione a turma de destino.');
+        servico.realocar(
+          origemId,
+          destinoId,
+          selecionados.map((indice) => (origem.alunosLista ?? []).indexOf(alunos[indice])),
+        );
+        renderizar();
+        avisar('Aluno(s) realocado(s) para a turma selecionada.');
+      }),
+    );
     $('criar-horario').addEventListener('click', () => {
+      horarioEditandoId = '';
+      $('form-horario').reset();
+      preencherProfessoresHorario();
+      $('form-horario').querySelector('button[type="submit"]').textContent = 'Salvar horário';
       const abrir = $('editor-horario').hidden;
       $('editor-horario').hidden = !abrir;
       $('criar-horario').setAttribute('aria-expanded', String(abrir));
       if (abrir) $('form-horario').elements.dia.focus();
     });
-    $('ver-todos-horarios').addEventListener('click', () => {
-      const abrir = $('horarios-escola').hidden;
-      $('horarios-escola').hidden = !abrir;
-      $('ver-todos-horarios').setAttribute('aria-expanded', String(abrir));
-      if (abrir) {
-        $('titulo-horarios-escola').focus();
-        $('horarios-escola').scrollIntoView({ block: 'start' });
-      }
-    });
+    $('form-horario').elements.materia.addEventListener('change', preencherProfessoresHorario);
+    $('atribuir-professor').elements.materia.addEventListener(
+      'change',
+      preencherProfessoresAtribuicao,
+    );
     $('atribuir-professor').addEventListener('submit', (event) => {
       event.preventDefault();
       executar(() => {
-        const id = event.currentTarget.elements.designacao.value,
-          d = servico.professores({ situacao: 'Vigente' }).find((d) => d.designacaoId === id);
-        if (!d) throw new Error('Selecione uma designação vigente para esta escola.');
-        servico.atribuirProfessor($('seletor-turma').value, d.disciplina, id);
+        const materia = event.currentTarget.elements.materia.value,
+          id = event.currentTarget.elements.designacao.value;
+        if (!materia || !id) throw new Error('Selecione a disciplina e o professor.');
+        servico.substituirProfessor($('seletor-turma').value, materia, id);
         renderizar();
-        avisar('Professor atribuído à turma.');
+        avisar('Professor alocado à disciplina.');
       });
     });
     $('form-horario').addEventListener('submit', (event) => {
       event.preventDefault();
       executar(() => {
+        const foiEdicao = Boolean(horarioEditandoId),
+          gradeAberta = Boolean(turmaGradeId);
         servico.salvarHorario(
           $('seletor-turma').value,
           Object.fromEntries(new FormData(event.currentTarget)),
+          horarioEditandoId,
         );
+        horarioEditandoId = '';
+        event.currentTarget.reset();
+        $('editor-horario').hidden = true;
+        $('criar-horario').setAttribute('aria-expanded', 'false');
         renderizar();
-        avisar('Aula adicionada à grade.');
+        if (gradeAberta) {
+          renderConsultaGrade();
+          $('consulta-grade').hidden = false;
+          $('titulo-grade-consulta').focus();
+        }
+        avisar(foiEdicao ? 'Horário atualizado.' : 'Aula adicionada à grade.');
       });
     });
     $('form-aluno').addEventListener('submit', (event) => {
@@ -480,25 +724,14 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         }
       }),
     );
-    $('form-materia').addEventListener('submit', (event) => {
-      event.preventDefault();
-      executar(() => {
-        salvarMateria(Object.fromEntries(new FormData(event.currentTarget)));
-        renderMaterias();
-        avisar('Informações da matéria salvas.');
-      });
-    });
   }
-  $('professor-situacao').value = 'Vigente';
   executar(() => {
     renderizar();
     const ativo = servico.anos().find((a) => a.ativo);
     if (ativo) {
       $('turma-ano').value = String(ativo.ano);
-      $('professor-ano').value = String(ativo.ano);
       renderizar();
     }
-    avisar('Registros da unidade escolar carregados.');
     const ancora = document.getElementById(window.location.hash.slice(1));
     if (ancora && main.contains(ancora) && !ancora.hidden)
       ancora.scrollIntoView({ block: 'start' });
