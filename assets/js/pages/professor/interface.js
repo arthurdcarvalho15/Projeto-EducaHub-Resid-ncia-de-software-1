@@ -24,6 +24,14 @@ export function identificarProfessor(ctx) {
     : 'Nenhum professor identificado na sessão simulada.';
   document.getElementById('acessar-professor').hidden = Boolean(ctx.professor);
   document.getElementById('prof-funcionalidades').hidden = !ctx.professor;
+  let aviso = document.getElementById('prof-demonstracao');
+  if (!aviso) {
+    aviso = elemento('p', undefined, { id: 'prof-demonstracao', class: 'card' });
+    document.getElementById('prof-status').before(aviso);
+  }
+  aviso.hidden = !ctx.demonstracao;
+  aviso.textContent =
+    'Demonstração com turmas, alunos, notas e aulas fictícios. As alterações são salvas apenas neste navegador.';
   if (!ctx.professor) {
     const nome = document.querySelector('.topo-usuario .negrito');
     if (nome) nome.textContent = 'Professor não identificado';

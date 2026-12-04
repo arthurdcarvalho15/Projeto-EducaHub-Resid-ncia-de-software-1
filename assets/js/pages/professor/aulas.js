@@ -109,7 +109,10 @@ export function iniciarAulas() {
           ),
           elemento('th', aula.turma, { scope: 'row' }),
           elemento('td', aula.materia),
-          elemento('td', 'Aula e chamada registradas'),
+          elemento(
+            'td',
+            aula.exemplo ? 'Exemplo fictício · aula e chamada' : 'Aula e chamada registradas',
+          ),
         );
         const acoes = elemento('td');
         const ver = elemento('button', 'Visualizar', {
@@ -251,6 +254,19 @@ export function iniciarAulas() {
       montarChamada([]);
       id('salvar-aula').disabled = true;
       id('abrir-duplicada').hidden = true;
+      if (ctx.demonstracao && horarios.length) {
+        const registradas = servico.historico();
+        campos.horarioId.value = (
+          horarios.find(
+            (h) =>
+              !registradas.some(
+                (a) =>
+                  a.data === campos.data.value && a.turmaId === h.turmaId && a.horarioId === h.id,
+              ),
+          ) ?? horarios[0]
+        ).id;
+        selecionarHorario();
+      }
     }
     function ajustarData() {
       const resultado = servico.horariosNaData(campos.data.value);
@@ -260,6 +276,17 @@ export function iniciarAulas() {
         ...new Map(previstos.map((h) => [h.turmaId, { id: h.turmaId, nome: h.turma }])).values(),
       ];
       opcoes(campos.turmaId, turmas);
+      if (ctx.demonstracao && turmas.length) {
+        const registradas = servico.historico();
+        const disponivel = previstos.find(
+          (h) =>
+            !registradas.some(
+              (a) =>
+                a.data === campos.data.value && a.turmaId === h.turmaId && a.horarioId === h.id,
+            ),
+        );
+        campos.turmaId.value = disponivel?.turmaId ?? turmas[0].id;
+      }
       ajustarTurma();
     }
     function selecionarHorario() {
@@ -311,7 +338,8 @@ export function iniciarAulas() {
       form.reset();
       for (const campo of [campos.data, campos.turmaId, campos.disciplinaId, campos.horarioId])
         campo.disabled = false;
-      campos.data.value = aula?.data ?? dataLocal();
+      campos.data.value =
+        aula?.data ?? (ctx.demonstracao ? servico.sugerirDataAula() : dataLocal());
       campos.data.max = dataLocal();
       ajustarData();
       if (aula) {
