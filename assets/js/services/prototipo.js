@@ -6,6 +6,17 @@ export const CHAVES = {
   aulas: 'educahub:aulas:v1',
 };
 
+export const diretoriaPorMunicipio = {
+  aracaju: 'DEA',
+  'nossa senhora do socorro': 'DRE 08',
+  lagarto: 'DRE 02',
+  laranjeiras: 'DRE 08',
+  'nossa senhora da gloria': 'DRE 09',
+  propria: 'DRE 06',
+  estancia: 'DRE 01',
+  itabaiana: 'DRE 03',
+};
+
 export function ler(chave, padrao = []) {
   try {
     const valor = JSON.parse(localStorage.getItem(chave) ?? 'null');

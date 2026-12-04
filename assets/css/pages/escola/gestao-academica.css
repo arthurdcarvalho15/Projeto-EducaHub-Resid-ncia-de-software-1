@@ -4,6 +4,57 @@
 main.escola-gestao {
   max-width: none;
 }
+.escola-gestao .escola-confirmacao {
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: var(--fg);
+  background: var(--bg);
+  border: 2px solid var(--borda);
+  border-radius: 0.75rem;
+  box-shadow: 8px 10px 0 rgb(0 0 0 / 20%);
+}
+.escola-gestao .escola-confirmacao::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+.escola-gestao .escola-encerramento {
+  width: min(56rem, calc(100% - 2rem));
+}
+.escola-gestao #erro-verificacao-encerramento:empty {
+  display: none;
+}
+.escola-gestao .escola-encerramento summary {
+  min-height: 45px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+.escola-gestao .escola-encerramento button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.escola-gestao .escola-confirmacao h2 {
+  margin-top: 0;
+}
+.escola-gestao #resumo-exclusao-horario {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.escola-gestao .escola-confirmacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.escola-gestao .escola-confirmacao .btn {
+  min-width: 45px;
+  min-height: 45px;
+}
+.escola-gestao .escola-confirmacao .btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .escola-gestao #turma-editor {
   position: fixed;
   inset: 0;

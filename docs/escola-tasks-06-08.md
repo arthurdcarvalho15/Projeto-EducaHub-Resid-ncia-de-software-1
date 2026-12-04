@@ -1,5 +1,19 @@
 # Escola — TASKS 06, 07 e 08
 
+## Verificação de encerramento
+
+Na branch `tasks-verificacao-escola`, **Encerrar turma** abre uma janela com a situação final dos alunos e as aulas ministradas por disciplina/professor. A confirmação fica bloqueada enquanto houver pendências. O serviço executa a mesma validação novamente ao confirmar, sem depender da letra ou do nome da turma.
+
+- Cada aluno matriculado precisa ter resultado final **Aprovado** ou **Reprovado**. O resultado é lido de `aluno.situacaoFinal`; resultados finais legados em `aluno.situacao` também são aceitos. Recuperação e avaliação continuam pendentes. Uma média parcial não é convertida automaticamente em resultado final.
+- O plano `turma.aulasNecessarias` informa a quantidade de aulas por disciplina, por exemplo `{ "Matemática": 2 }`. Sem essa quantidade ou sem professor responsável, a disciplina fica pendente. Não se presume uma carga anual oficial a partir da grade semanal.
+- A contagem usa `educahub:aulas:v1`, conferindo turma, escola quando informada, ano, disciplina e professor responsável. A aula precisa ter data válida não futura, período válido e conteúdo registrado. Registros duplicados, cancelados, planejados, incompletos ou de outro contexto não completam o plano.
+
+As turmas demonstrativas originais **6º ano A** e **6º ano B** recebem um plano fictício de **2 aulas por disciplina** e registros de aula claramente identificados como exemplos. No A, todos os alunos têm resultado final e todas as aulas estão registradas: o encerramento é permitido. No B, dois alunos ainda estão em avaliação/recuperação e falta uma aula de Matemática: o encerramento é bloqueado. Essa quantidade serve apenas à demonstração, sem representar a carga anual real.
+
+Os exemplos são preparados uma única vez, preservando alterações posteriores. Turmas personalizadas, matrículas modificadas, resultados, planos e históricos já existentes não são substituídos. Cancelar ou pressionar Esc não encerra a turma. Ao confirmar, apenas a situação e a data de encerramento mudam; alunos, professores, horários e diários permanecem disponíveis como histórico. A inativação mantém a regra anterior de ausência de vínculos ativos.
+
+Validação: testes do serviço cobrem A/B, resultados finais legados, independência do nome, revalidação, duplicidade e isolamento dos registros, conservação do histórico e falhas de armazenamento. No navegador local, foram verificados bloqueio, confirmação, cancelamento/Esc, foco, recarga e o surgimento de uma pendência com a janela aberta. O relatório foi inspecionado em desktop e largura móvel.
+
 ## Fluxo unificado de gestão e horários
 
 As oito turmas originais incluem grades fictícias de segunda a sexta, com cinco aulas de 50 minutos por dia e intervalo de 20 minutos após a terceira aula. As aulas da manhã vão de 07:00 a 11:30 e as da tarde de 13:00 a 17:30. Oito professores de exemplo atendem Matemática, Português, Ciências, História, Geografia, Inglês, Arte e Educação Física; a distribuição evita choques entre esses professores e identifica salas. Esses exemplos não criam cadastros funcionais nem designações administrativas. Turmas demonstrativas antigas ainda vazias recebem o complemento uma única vez; atribuições, grades ou histórico já existentes e turmas personalizadas são preservados. Remover uma aula de exemplo não provoca sua recriação.
@@ -38,7 +52,7 @@ Duplicidade considera escola, ano, etapa, série, identificação normalizada e 
 
 A ocupação vem dos alunos efetivamente presentes na lista de matrículas da turma: aceita os nomes legados e objetos com ID, ignora solicitações e situações pendentes e evita contar duas vezes o mesmo ID. Vagas correspondem à capacidade menos essa ocupação. Não há incorporação automática de pré-matrículas nem mudança nas suas regras de aprovação.
 
-A edição mantém ID, alunos, professores, horários e campos legados. Não é permitida capacidade menor que a ocupação. Havendo vínculos ou histórico, alterações estruturais de identificação, série, turno e ano são bloqueadas. Encerrar/inativar exige confirmação e ausência de alunos, professores ou horários ativos. O registro e seus históricos permanecem armazenados; não há exclusão definitiva nem promoção automática.
+A edição mantém ID, alunos, professores, horários e campos legados. Não é permitida capacidade menor que a ocupação. Havendo vínculos ou histórico, alterações estruturais de identificação, série, turno e ano são bloqueadas. Encerrar exige a verificação dos resultados finais e do plano de aulas descrita acima; inativar exige confirmação e ausência de alunos, professores ou horários ativos. O registro e seus históricos permanecem armazenados; não há exclusão definitiva nem promoção automática.
 
 Registros antigos apenas com uma contagem numérica de alunos, sem lista de matrículas, são sinalizados com ocupação não confirmada. Essa contagem não é convertida em alunos fictícios nem descartada. Redução de capacidade e mudanças acadêmicas incompatíveis ficam bloqueadas até a regularização dos dados.
 

@@ -79,7 +79,100 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       <section class="card prototipo-card escola-secao" id="horarios-escola" aria-labelledby="titulo-horarios-escola"><h2 id="titulo-horarios-escola" tabindex="-1">Horários de todas as turmas</h2><p>Todas as turmas da unidade, organizadas por ano, independentemente dos filtros da lista acima.</p><div id="grades-escola"></div></section>
       `
         : ''
-    }`;
+    }
+    <dialog id="confirmar-exclusao-horario" class="escola-confirmacao" aria-labelledby="titulo-exclusao-horario" aria-describedby="pergunta-exclusao-horario resumo-exclusao-horario aviso-exclusao-horario">
+      <h2 id="titulo-exclusao-horario">Excluir horário de aula?</h2>
+      <p id="pergunta-exclusao-horario">Deseja realmente excluir este horário específico?</p>
+      <p id="resumo-exclusao-horario"></p>
+      <p id="aviso-exclusao-horario">Apenas esta aula será removida da grade. O histórico será preservado.</p>
+      <form method="dialog" class="escola-confirmacao-acoes">
+        <button type="submit" class="btn btn-secundario" value="cancelar" autofocus>Cancelar</button>
+        <button type="submit" class="btn btn-primario" value="confirmar">Sim, excluir horário</button>
+      </form>
+    </dialog>
+    <dialog id="verificacao-encerramento" class="escola-confirmacao escola-encerramento" aria-labelledby="titulo-verificacao-encerramento" aria-describedby="resumo-verificacao-encerramento">
+      <h2 id="titulo-verificacao-encerramento" tabindex="-1">Verificação para encerrar turma</h2>
+      <p id="resumo-verificacao-encerramento" role="status"></p>
+      <div id="conteudo-verificacao-encerramento"></div>
+      <p id="erro-verificacao-encerramento" role="alert" tabindex="-1"></p>
+      <p>O encerramento preserva os alunos, os professores, a grade e os registros como histórico. A turma ficará disponível somente para consulta.</p>
+      <form method="dialog" class="escola-confirmacao-acoes">
+        <button type="submit" class="btn btn-secundario" value="cancelar" autofocus>Voltar sem encerrar</button>
+        <button type="submit" class="btn btn-primario" id="confirmar-encerramento" value="confirmar">Confirmar encerramento</button>
+      </form>
+    </dialog>`;
+  const dialogoEncerramento = $('verificacao-encerramento');
+  let turmaEncerrandoId = '';
+  function preencherVerificacaoEncerramento() {
+    const resultado = servico.verificarEncerramento(turmaEncerrandoId);
+    const turma = servico.obter(turmaEncerrandoId);
+    $('titulo-verificacao-encerramento').textContent = `Encerramento de ${resultado.turma}`;
+    $('resumo-verificacao-encerramento').textContent = resultado.podeEncerrar
+      ? 'Verificação concluída: a turma pode ser encerrada.'
+      : 'Encerramento bloqueado: resolva as pendências abaixo.';
+    $('confirmar-encerramento').disabled = !resultado.podeEncerrar;
+    $('conteudo-verificacao-encerramento').innerHTML = `
+      ${turma.exemploEncerramento ? '<p class="suave">Exemplo fictício: plano de 2 aulas por disciplina, apenas para demonstrar a verificação.</p>' : ''}
+      ${resultado.pendencias.length ? `<h3>Pendências</h3><ul>${resultado.pendencias.map((p) => `<li>${escapar(p)}</li>`).join('')}</ul>` : '<p>Todos os alunos possuem resultado final e todas as aulas previstas foram ministradas.</p>'}
+      <h3>Situação final dos alunos</h3>
+      <details><summary>${resultado.alunos.filter((a) => a.concluido).length} de ${resultado.alunos.length} aluno(s) com aprovação ou reprovação final — ver resultados</summary><ul>${resultado.alunos.map((a) => `<li>${escapar(a.nome)}: ${escapar(a.situacao)}${a.concluido ? '' : ' — Pendente'}</li>`).join('')}</ul></details>
+      <h3>Aulas ministradas por disciplina</h3>
+      <div class="escola-tabela" role="region" tabindex="0" aria-label="Verificação das aulas necessárias"><table><caption>Plano de aulas e registros dos professores</caption><thead><tr><th scope="col">Disciplina</th><th scope="col">Professor</th><th scope="col">Necessárias</th><th scope="col">Ministradas</th><th scope="col">Verificação</th></tr></thead><tbody>${resultado.aulas.map((a) => `<tr><th scope="row">${escapar(a.disciplina)}</th><td>${escapar(a.professor)}</td><td>${a.necessarias ?? 'Não informado'}</td><td>${a.ministradas}</td><td>${a.concluido ? 'Concluída' : 'Pendente'}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  dialogoEncerramento.addEventListener('close', () => {
+    turmaEncerrandoId = '';
+  });
+  dialogoEncerramento.querySelector('form').addEventListener('submit', (event) => {
+    if (event.submitter?.value !== 'confirmar') return;
+    event.preventDefault();
+    if (!turmaEncerrandoId) return;
+    try {
+      servico.encerrarTurma(turmaEncerrandoId);
+      dialogoEncerramento.close();
+      renderizar();
+      avisar(
+        'Turma encerrada após verificação dos resultados finais e das aulas. Histórico preservado.',
+      );
+      $('escola-status').focus();
+    } catch (erro) {
+      preencherVerificacaoEncerramento();
+      $('erro-verificacao-encerramento').textContent = erro.message;
+      $('erro-verificacao-encerramento').focus();
+    }
+  });
+  const confirmacaoHorario = $('confirmar-exclusao-horario');
+  let exclusaoPendente = null;
+  confirmacaoHorario.addEventListener('close', () => {
+    exclusaoPendente = null;
+  });
+  confirmacaoHorario.querySelector('form').addEventListener('submit', (event) => {
+    if (event.submitter?.value !== 'confirmar') return;
+    event.preventDefault();
+    if (!exclusaoPendente) return;
+    executar(() => {
+      const { turmaId, horarioId, naConsulta, listaAberta } = exclusaoPendente;
+      servico.removerHorario(turmaId, horarioId);
+      confirmacaoHorario.close();
+      exclusaoPendente = null;
+      renderizar();
+      if (naConsulta) {
+        $('lista-edicao-horario').hidden = !listaAberta;
+        if (listaAberta) {
+          $('editar-grade-modal').hidden = true;
+          $('lista-edicao-horario')
+            .querySelector('.grade-cabecalho')
+            .append($('consulta-grade').querySelector('[data-acao="fechar-grade"]'));
+        }
+        ($('lista-edicao-horario').querySelector('[data-acao="remover-horario"]') && listaAberta
+          ? $('lista-edicao-horario').querySelector('[data-acao="remover-horario"]')
+          : $('titulo-grade-consulta')
+        ).focus();
+      } else {
+        $('titulo-horario').focus();
+      }
+      avisar('Horário removido da grade. Histórico preservado.');
+    });
+  });
   const mostrarSecao = (id, focar = true) => {
     main.querySelectorAll('.escola-secao').forEach((secao) => {
       secao.hidden = secao.id !== id;
@@ -589,12 +682,20 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         preencherProfessoresAtribuicao();
         $('atribuir-professor').elements.designacao.focus();
       }
+      if (acao === 'encerrar-turma') {
+        turmaEncerrandoId = id;
+        $('erro-verificacao-encerramento').textContent = '';
+        preencherVerificacaoEncerramento();
+        dialogoEncerramento.showModal();
+        $('titulo-verificacao-encerramento').focus({ preventScroll: true });
+        dialogoEncerramento.scrollTop = 0;
+      }
       if (
-        ['encerrar-turma', 'inativar-turma'].includes(acao) &&
+        acao === 'inativar-turma' &&
         window.confirm('Confirmar a alteração de situação? O histórico será preservado.')
       ) {
         $('turma-editor').hidden = true;
-        servico.encerrarTurma(id, acao === 'encerrar-turma' ? 'Encerrada' : 'Inativa');
+        servico.encerrarTurma(id, 'Inativa');
         renderizar();
         avisar('Situação da turma atualizada. Histórico preservado.');
       }
@@ -606,10 +707,20 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         );
       }
       if (acao === 'remover-horario') {
-        servico.removerHorario($('seletor-turma').value || turmaGradeId, id);
-        renderizar();
-        renderConsultaGrade();
-        avisar('Horário removido da grade. Histórico preservado.');
+        const naConsulta = Boolean(btn.closest('#consulta-grade')),
+          turmaId = naConsulta ? turmaGradeId : $('seletor-turma').value,
+          turma = servico.obter(turmaId),
+          horario = turma?.horarios?.find((item) => item.id === id);
+        if (!horario) throw new Error('Não foi possível localizar o horário selecionado.');
+        exclusaoPendente = {
+          turmaId,
+          horarioId: id,
+          naConsulta,
+          listaAberta: naConsulta && !$('lista-edicao-horario').hidden,
+        };
+        $('resumo-exclusao-horario').textContent =
+          `${turma.nome} · ${horario.materia} · ${horario.dia} · ${horario.inicio}–${horario.fim}`;
+        confirmacaoHorario.showModal();
       }
     });
   });
@@ -726,6 +837,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     );
   }
   executar(() => {
+    servico.prepararExemplosEncerramento();
     renderizar();
     const ativo = servico.anos().find((a) => a.ativo);
     if (ativo) {

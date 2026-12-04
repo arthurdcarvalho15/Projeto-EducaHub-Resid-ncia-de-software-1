@@ -1,11 +1,23 @@
-# Secretaria — TASKS 09 e 10
+# Secretaria — Servidores e Designações
 
-Implementação local na branch `tasks-secretaria`, derivada diretamente de `dev`. Sem commit, push ou merge automático.
+O cadastro de servidores e as designações têm seções próprias no menu da Secretaria, separadas de Escolas. A organização foi atualizada na branch `tasks-designacao-secretaria`, preservando os cadastros, os vínculos e as 44 rotas HTML.
+
+## Acesso às seções
+
+- **Servidores**: `/secretaria/?aba=servidores`, com pesquisa, filtros, cadastro, consulta, edição e inativação. O endereço anterior `?aba=professores` continua compatível e passa a usar o nome atual.
+- **Designações**: `/secretaria/?aba=designacoes`, com filtros, criação, consulta, edição e encerramento de vínculos escolares.
+- **Escolas**: `/secretaria/escolas/`, dedicada à consulta e ao cadastro de unidades escolares.
+
+Os dois itens aparecem em todas as páginas da Secretaria. Cada seção possui título, ajuda contextual e indicação própria de página ativa no menu, seguindo o padrão de Cursos. Os atalhos antigos `/secretaria/escolas/#professores-rede` e `/secretaria/escolas/#designacoes-rede` redirecionam para as respectivas seções.
+
+Em **Servidores**, o campo obrigatório **Cargo** é uma lista de seleção com Professor, Coordenador pedagógico, Diretor escolar, Vice-diretor escolar, Secretário escolar, Auxiliar de secretaria, Auxiliar administrativo, Bibliotecário, Técnico de informática, Cuidador escolar, Intérprete de Libras, Merendeiro, Porteiro, Vigilante e Auxiliar de serviços gerais. O cargo aparece na tabela e pode ser usado como filtro. Disciplinas são solicitadas apenas para cargos docentes; os demais podem ser salvos sem disciplinas. Os cadastros anteriores sem cargo são apresentados como Professor. Cargos antigos fora da lista são preservados como opção no próprio cadastro durante a consulta ou edição.
+
+O botão Designar, o filtro e a coluna de designação foram retirados de Servidores. Os vínculos continuam sendo gerenciados na seção independente **Designações**, que mantém a elegibilidade docente e os registros existentes. As escolas vêm da tabela HTML original e dos cadastros locais, com os mesmos IDs e diretorias regionais; não há uma segunda lista persistida. Cadastros e designações continuam nas mesmas chaves do navegador.
 
 ## Análise da base
 
 - A base tem 44 páginas em HTML, CSS e JavaScript puro. A árvore de trabalho estava limpa ao iniciar.
-- O cadastro funcional já existia em `assets/js/pages/secretaria/professores.js`, anexado à página `/secretaria/escolas/`. Foi ampliado no mesmo local, sem criar rotas ou redesenhar o dashboard.
+- O cadastro funcional já existia em `assets/js/pages/secretaria/professores.js`, originalmente anexado à página `/secretaria/escolas/`. O mesmo controlador agora atende as duas seções independentes e é carregado por `assets/js/components/MenuDocentesSecretaria.js`.
 - Professores são armazenados em `educahub:professores-escola:v1` (`CHAVES.professores`). A escola também tinha um formulário antigo de criação, cujo botão era ocultado por JavaScript. Esse formulário e seu manipulador foram removidos.
 - As escolas demonstrativas estão na tabela HTML da Secretaria. Escolas cadastradas ficam em `educahub:secretaria:escolas`. As designações usam esses mesmos registros, sem outra lista independente.
 - Municípios vêm desses registros e do cadastro pessoal; as diretorias são as já existentes em `services/prototipo.js`. O mapeamento municipal da página de escolas foi preservado.
@@ -17,7 +29,7 @@ Implementação local na branch `tasks-secretaria`, derivada diretamente de `dev
 
 ## TASK 09 — cadastro funcional
 
-Acesse `/secretaria/escolas/` e use o atalho **Professores da rede**. **Cadastrar professor** abre um formulário dividido em dados pessoais, profissionais e conferência documental.
+Acesse **Servidores** no menu ou `/secretaria/?aba=servidores`. **Cadastrar servidor** abre um formulário dividido em dados pessoais, cargo, dados profissionais e conferência documental.
 
 Campos obrigatórios têm asterisco e validação nativa, complementada pelo serviço: CPF matemático, duplicidades de CPF sem pontuação e matrícula sem distinção de caixa/espaços, e-mail, telefone, CEP, nascimento sem data futura, ingresso válido, disciplina habilitada e carga positiva. CPF, telefone e CEP recebem máscaras durante a digitação. CPF fictício válido para testes: `529.982.247-25`; e-mail demonstrativo: `docente@example.test`.
 
@@ -40,7 +52,11 @@ Há uma proteção pontual: se o nome antigo estiver em turmas, horários ou aul
 
 ## TASK 10 — designações
 
-Use o atalho **Designações escolares** e **Nova designação**, ou **Designar** na linha de um professor elegível. Somente professores ativos, documentados e com matrícula são apresentados para novos vínculos.
+Acesse **Designações** no menu ou `/secretaria/?aba=designacoes` e use **Nova designação**. Somente servidores com cargo docente, ativos, documentados e com matrícula são apresentados para novos vínculos.
+
+Ao abrir a seção, são disponibilizados os professores fictícios Carlos Menezes (Matemática e Física), Ana Paula Santos (Língua Portuguesa e História) e Juliana Ribeiro (Ciências e Biologia). Seus cadastros demonstrativos incluem matrícula, cargo Professor, documentação simulada regular e carga de 40 horas semanais. Os nomes são identificados como “exemplo fictício” no seletor e nas listagens. As designações só são criadas após preencher o formulário e confirmar.
+
+Os exemplos são acrescentados ao cadastro local de Servidores sem substituir registros com o mesmo ID, CPF ou matrícula. A recarga não duplica nem reinicializa os exemplos editados ou inativados; os demais cadastros e vínculos são preservados. O ID de Carlos é o mesmo do contexto demonstrativo do professor.
 
 A seleção carrega habilitações, formação, vínculo e carga contratada. O formulário mostra horas contratadas, pico distribuído no período e disponibilidade. Diretoria e município filtram a tabela existente de escolas; escolhas incompatíveis são limpas. A vigência deve estar no ano letivo selecionado. Revise os dados e confirme antes de salvar.
 
@@ -83,7 +99,11 @@ Modificados:
 - `escola/turmas/index.html` e `assets/js/pages/escola/turmas.js`: retirada definitiva do formulário de cadastro direto; preservação da tabela existente e proteção contra divulgação global de novos cadastros.
 - `assets/js/pages/escola/gestao-turmas.js`: somente a mesma proteção para não oferecer novos cadastros indiscriminadamente no seletor global; algoritmos de distribuição e horários intactos.
 
-## Validação e limites
+## Validação da separação das seções
+
+No Chrome headless, a navegação foi verificada nas seis páginas da Secretaria e em Cursos, sem duplicação de itens no menu. O teste cobriu cadastro fictício de professor pela interface, abertura de Designações com o docente selecionado, escolas demonstrativas e locais com filtro por diretoria, salvamento, consulta, edição, recarga e redirecionamento dos atalhos antigos. Nenhuma exceção JavaScript foi registrada. A tela de Designações foi inspecionada em desktop e em largura móvel. Os dados usados na verificação ficaram em um perfil temporário isolado.
+
+## Histórico de validação e limites
 
 - Os 22 testes específicos, com variações de dados, cobrem obrigatórios, CPF, duplicidades, documentação pendente/regular/condicional, contrato temporário, edição e IDs, legados, matrícula pendente, inativação, elegibilidade, múltiplas escolas, duplicidade de vínculos, cargas negativas/zero/excedidas, pico temporal, anos distintos, edição sem dupla contagem, encerramento, liberação posterior de carga, dependências acadêmicas e preservação de histórico. A suíte completa inclui mais três testes existentes de servidor, CPF e maioridade, totalizando 25.
 - Teste temporário com jsdom executou o HTML real e os controladores reais: cadastro com pendência, atualização documental, ID preservado, máscaras, filtros, seleção e limpeza de escola por município/DRE, carga disponível, criação/edição/encerramento de designação, bloqueio e posterior inativação, consulta sem edição e labels associados a todos os campos. Sem criação de turmas/aulas ou uploads. A ferramenta foi usada somente para QA e removida, sem nova dependência do projeto.

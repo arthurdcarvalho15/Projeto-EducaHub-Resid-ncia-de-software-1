@@ -1,0 +1,41 @@
+// Cadastros inteiramente fictícios para experimentar as designações locais.
+export const professoresExemploSecretaria = [
+  {
+    id: 'prof-carlos-menezes',
+    nome: 'Carlos Menezes',
+    cpf: '52998224725',
+    disciplinas: ['Matemática', 'Física'],
+  },
+  {
+    id: 'prof-demo-ana-paula-santos',
+    nome: 'Ana Paula Santos',
+    cpf: '11144477735',
+    disciplinas: ['Língua Portuguesa', 'História'],
+  },
+  {
+    id: 'prof-demo-juliana-ribeiro',
+    nome: 'Juliana Ribeiro',
+    cpf: '12345678909',
+    disciplinas: ['Ciências', 'Biologia'],
+  },
+].map((professor, indice) => ({
+  ...professor,
+  origem: 'demonstracao',
+  cargo: 'Professor',
+  matricula: `DEMO-DOCENTE-0${indice + 1}`,
+  rg: 'DEMONSTRACAO',
+  nascimento: '1990-04-20',
+  telefone: `7999999000${indice + 1}`,
+  email: `docente${indice + 1}@example.test`,
+  cep: '49000000',
+  municipio: 'Aracaju',
+  endereco: 'Rua fictícia, 1',
+  formacao: 'Licenciatura (exemplo fictício)',
+  instituicao: 'Instituição de demonstração',
+  vinculo: 'Efetivo',
+  cargaHoraria: 40,
+  ingresso: '2020-02-01',
+  diretoria: 'DEA',
+  situacaoFuncional: 'Ativo',
+  disciplina: professor.disciplinas[0],
+}));

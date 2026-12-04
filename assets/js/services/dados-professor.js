@@ -422,6 +422,33 @@ export const turmasDemo = [
     ],
   },
 ];
+export const aulasDemo = [
+  {
+    id: 'aula-demo-professor-8a',
+    turmaId: 'turma-demo-8a',
+    horarioId: 'turma-demo-8a-horario-0',
+    data: '2026-11-23',
+    conteudo: 'Equações do 1º grau: resolução de problemas com situações do cotidiano.',
+    observacao: 'Exemplo fictício. Revisar os exercícios 1 a 5 na próxima aula.',
+  },
+  {
+    id: 'aula-demo-professor-8b',
+    turmaId: 'turma-demo-8b',
+    horarioId: 'turma-demo-8b-horario-1',
+    data: '2026-11-24',
+    conteudo: 'Frações equivalentes e operações com números racionais.',
+    observacao: 'Exemplo fictício. A turma participou da atividade em duplas.',
+  },
+  {
+    id: 'aula-demo-professor-9a',
+    turmaId: 'turma-demo-9a',
+    horarioId: 'turma-demo-9a-horario-0',
+    data: '2026-11-26',
+    conteudo: 'Teorema de Pitágoras: identificação dos catetos e da hipotenusa.',
+    observacao: 'Exemplo fictício. Retomar as dúvidas na próxima aula.',
+  },
+];
+
 export const notasDemo = [
   {
     alunoId: 'turma-demo-8b-aluno-1',

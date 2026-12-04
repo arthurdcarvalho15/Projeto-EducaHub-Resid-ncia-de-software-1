@@ -1,19 +1,9 @@
 'use strict';
-import { diretorias } from '../../services/prototipo.js';
+import { diretorias, diretoriaPorMunicipio } from '../../services/prototipo.js';
 const busca = document.getElementById('busca-escola');
 const regiao = document.getElementById('regiao');
 const contagem = document.getElementById('contagem');
 const linhas = [...document.querySelectorAll('#corpo-escolas tr')];
-const diretoriaPorMunicipio = {
-  aracaju: 'DEA',
-  'nossa senhora do socorro': 'DRE 08',
-  lagarto: 'DRE 02',
-  laranjeiras: 'DRE 08',
-  'nossa senhora da gloria': 'DRE 09',
-  propria: 'DRE 06',
-  estancia: 'DRE 01',
-  itabaiana: 'DRE 03',
-};
 linhas.forEach((linha) => {
   const municipio = linha.cells[1]?.textContent
     .trim()

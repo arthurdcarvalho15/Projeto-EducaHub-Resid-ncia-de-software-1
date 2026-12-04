@@ -73,6 +73,104 @@ test('cadastro válido é único, persistente e independente de designação', (
   assert.equal(mapa.has(CHAVE_DESIGNACOES), false);
   assert.equal(mapa.has(CHAVES.turmas), false);
 });
+
+test('exemplos de professores possuem dados válidos e permitem salvar designações', () => {
+  const { s, reabrir } = preparar();
+  assert.equal(s.prepararExemplos(), 3);
+  const exemplos = s.professores();
+  assert.equal(exemplos.length, 3);
+  for (const professor of exemplos) {
+    assert.equal(professor.origem, 'demonstracao');
+    assert.ok(elegivel(professor));
+    s.salvarProfessor(professor, professor.id);
+    const vinculo = s.salvarDesignacao(
+      designacao(professor.id, {
+        disciplinaId: professor.disciplinas[0],
+      }),
+    );
+    assert.equal(vinculo.professorId, professor.id);
+  }
+  assert.equal(reabrir().prepararExemplos(), 0);
+  assert.equal(reabrir().professores().length, 3);
+  assert.equal(reabrir().designacoes().length, 3);
+});
+
+test('exemplos preservam cadastros com o mesmo CPF e não restauram professores inativados', () => {
+  const { s, mapa } = preparar();
+  const existente = s.salvarProfessor(cadastro({ nome: 'Servidor já cadastrado' }));
+  assert.equal(s.prepararExemplos(), 2);
+  assert.deepEqual(
+    s.professores().find((p) => p.id === existente.id),
+    existente,
+  );
+  const exemplo = s.professores().find((p) => p.origem === 'demonstracao');
+  s.inativar(exemplo.id);
+  const antes = mapa.get(CHAVES.professores);
+  assert.equal(s.prepararExemplos(), 0);
+  assert.equal(mapa.get(CHAVES.professores), antes);
+  assert.equal(s.professores().find((p) => p.id === exemplo.id).situacaoFuncional, 'Inativo');
+  assert.equal(mapa.has(CHAVE_DESIGNACOES), false);
+  assert.equal(mapa.has(CHAVES.turmas), false);
+});
+
+test('falha de armazenamento ou dados inválidos não são sobrescritos ao preparar exemplos', () => {
+  const { s, mapa, local } = preparar();
+  mapa.set(CHAVES.professores, '{inválido');
+  assert.throws(() => s.prepararExemplos(), /inválidos/);
+  assert.equal(mapa.get(CHAVES.professores), '{inválido');
+  mapa.set(CHAVES.professores, '[]');
+  local.setItem = () => {
+    throw new Error('quota');
+  };
+  assert.throws(() => s.prepararExemplos(), /Não foi possível preparar/);
+  assert.equal(mapa.get(CHAVES.professores), '[]');
+});
+
+test('servidor não docente salva cargo sem disciplinas e mantém o cargo ao editar e recarregar', () => {
+  const { s, reabrir, mapa } = preparar();
+  const servidor = s.salvarProfessor(
+    cadastro({ cargo: 'Auxiliar administrativo', disciplinas: [] }),
+  );
+  assert.equal(servidor.cargo, 'Auxiliar administrativo');
+  assert.deepEqual(servidor.disciplinas, []);
+  assert.equal(elegivel(servidor), false);
+  assert.throws(() => s.salvarDesignacao(designacao(servidor.id)), /não está disponível/);
+  s.salvarProfessor(cadastro({ nome: 'Servidor atualizado', disciplinas: [] }), servidor.id);
+  assert.equal(reabrir().professores()[0].cargo, 'Auxiliar administrativo');
+  assert.equal(reabrir().professores()[0].nome, 'Servidor atualizado');
+  assert.equal(mapa.has(CHAVE_DESIGNACOES), false);
+});
+
+test('cargo docente mantém a exigência de disciplinas e os cadastros anteriores continuam compatíveis', () => {
+  const { s } = preparar();
+  assert.throws(
+    () => s.salvarProfessor(cadastro({ cargo: 'Professor', disciplinas: [] })),
+    /disciplina/,
+  );
+  const docente = s.salvarProfessor(cadastro());
+  assert.equal(docente.cargo, 'Professor');
+  assert.ok(elegivel(docente));
+});
+
+test('cargo vazio ou acima do limite impede escrita sem alterar os cadastros', () => {
+  const { s } = preparar();
+  for (const cargo of ['', '   ', 'a'.repeat(81)])
+    assert.throws(() => s.salvarProfessor(cadastro({ cargo })), /cargo/);
+  assert.deepEqual(s.professores(), []);
+});
+
+test('troca para cargo não docente preserva designações ativas até o tratamento do vínculo', () => {
+  const { s, mapa } = preparar();
+  const docente = s.salvarProfessor(cadastro({ cargo: 'Professor' }));
+  s.salvarDesignacao(designacao(docente.id));
+  const antes = mapa.get(CHAVES.professores);
+  assert.throws(
+    () => s.salvarProfessor(cadastro({ cargo: 'Porteiro', disciplinas: [] }), docente.id),
+    /designações ativas/,
+  );
+  assert.equal(mapa.get(CHAVES.professores), antes);
+  assert.equal(s.designacoes().length, 1);
+});
 test('validação de obrigatórios, CPF, e-mail, telefone, CEP, datas, disciplina e carga impede gravação', () => {
   const erros = [
     { nome: '' },
@@ -381,6 +479,7 @@ test('escola não oferece cadastro direto e Secretaria mantém as rotas existent
     new URL('../secretaria/escolas/index.html', import.meta.url),
     'utf8',
   );
-  assert.match(secretaria, /pages\/secretaria\/professores.js/);
-  assert.match(secretaria, /pages\/secretaria\/docentes.css/);
+  assert.doesNotMatch(secretaria, /pages\/secretaria\/professores.js/);
+  const app = await fs.readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /components\/MenuDocentesSecretaria.js/);
 });
