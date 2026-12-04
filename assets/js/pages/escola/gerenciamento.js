@@ -79,7 +79,50 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
       <section class="card prototipo-card escola-secao" id="horarios-escola" aria-labelledby="titulo-horarios-escola"><h2 id="titulo-horarios-escola" tabindex="-1">Horários de todas as turmas</h2><p>Todas as turmas da unidade, organizadas por ano, independentemente dos filtros da lista acima.</p><div id="grades-escola"></div></section>
       `
         : ''
-    }`;
+    }
+    <dialog id="confirmar-exclusao-horario" class="escola-confirmacao" aria-labelledby="titulo-exclusao-horario" aria-describedby="pergunta-exclusao-horario resumo-exclusao-horario aviso-exclusao-horario">
+      <h2 id="titulo-exclusao-horario">Excluir horário de aula?</h2>
+      <p id="pergunta-exclusao-horario">Deseja realmente excluir este horário específico?</p>
+      <p id="resumo-exclusao-horario"></p>
+      <p id="aviso-exclusao-horario">Apenas esta aula será removida da grade. O histórico será preservado.</p>
+      <form method="dialog" class="escola-confirmacao-acoes">
+        <button type="submit" class="btn btn-secundario" value="cancelar" autofocus>Cancelar</button>
+        <button type="submit" class="btn btn-primario" value="confirmar">Sim, excluir horário</button>
+      </form>
+    </dialog>`;
+  const confirmacaoHorario = $('confirmar-exclusao-horario');
+  let exclusaoPendente = null;
+  confirmacaoHorario.addEventListener('close', () => {
+    exclusaoPendente = null;
+  });
+  confirmacaoHorario.querySelector('form').addEventListener('submit', (event) => {
+    if (event.submitter?.value !== 'confirmar') return;
+    event.preventDefault();
+    if (!exclusaoPendente) return;
+    executar(() => {
+      const { turmaId, horarioId, naConsulta, listaAberta } = exclusaoPendente;
+      servico.removerHorario(turmaId, horarioId);
+      confirmacaoHorario.close();
+      exclusaoPendente = null;
+      renderizar();
+      if (naConsulta) {
+        $('lista-edicao-horario').hidden = !listaAberta;
+        if (listaAberta) {
+          $('editar-grade-modal').hidden = true;
+          $('lista-edicao-horario')
+            .querySelector('.grade-cabecalho')
+            .append($('consulta-grade').querySelector('[data-acao="fechar-grade"]'));
+        }
+        ($('lista-edicao-horario').querySelector('[data-acao="remover-horario"]') && listaAberta
+          ? $('lista-edicao-horario').querySelector('[data-acao="remover-horario"]')
+          : $('titulo-grade-consulta')
+        ).focus();
+      } else {
+        $('titulo-horario').focus();
+      }
+      avisar('Horário removido da grade. Histórico preservado.');
+    });
+  });
   const mostrarSecao = (id, focar = true) => {
     main.querySelectorAll('.escola-secao').forEach((secao) => {
       secao.hidden = secao.id !== id;
@@ -606,10 +649,20 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         );
       }
       if (acao === 'remover-horario') {
-        servico.removerHorario($('seletor-turma').value || turmaGradeId, id);
-        renderizar();
-        renderConsultaGrade();
-        avisar('Horário removido da grade. Histórico preservado.');
+        const naConsulta = Boolean(btn.closest('#consulta-grade')),
+          turmaId = naConsulta ? turmaGradeId : $('seletor-turma').value,
+          turma = servico.obter(turmaId),
+          horario = turma?.horarios?.find((item) => item.id === id);
+        if (!horario) throw new Error('Não foi possível localizar o horário selecionado.');
+        exclusaoPendente = {
+          turmaId,
+          horarioId: id,
+          naConsulta,
+          listaAberta: naConsulta && !$('lista-edicao-horario').hidden,
+        };
+        $('resumo-exclusao-horario').textContent =
+          `${turma.nome} · ${horario.materia} · ${horario.dia} · ${horario.inicio}–${horario.fim}`;
+        confirmacaoHorario.showModal();
       }
     });
   });
