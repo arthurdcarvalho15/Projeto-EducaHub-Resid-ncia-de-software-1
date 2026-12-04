@@ -1,4 +1,4 @@
-import { diretorias } from '../../services/prototipo.js';
+import { diretorias, diretoriaPorMunicipio } from '../../services/prototipo.js';
 import {
   criarServicoDocentes,
   DOCUMENTOS,
@@ -8,6 +8,8 @@ import {
   situacaoDocumental,
   situacaoFuncional,
   hojeLocal,
+  cargoServidor,
+  cargoDocente,
 } from '../../services/docentes-secretaria.js';
 
 const main = document.querySelector('main');
@@ -21,15 +23,65 @@ const opcoes = (lista, vazio = 'Selecione') =>
   lista.map((v) => `<option value="${escape(v)}">${escape(v)}</option>`).join('');
 const botao = (acao, id, rotulo) =>
   `<button class="btn btn-secundario" type="button" data-acao="${acao}" data-id="${escape(id)}">${rotulo}</button>`;
-export function escolasDoDocumento(doc = document) {
-  return [...doc.querySelectorAll('#corpo-escolas tr')].map((l) => ({
-    id: l.dataset.escolaId,
-    nome: l.querySelector('.escola-nome')?.textContent.trim(),
-    municipio: l.cells[1]?.textContent.trim(),
-    diretoria: l.dataset.regiao,
-  }));
+function escolasDoDocumento(doc) {
+  return [...doc.querySelectorAll('#corpo-escolas tr')].map((l) => {
+    const municipio = l.cells[1]?.textContent.trim();
+    return {
+      id: l.dataset.escolaId,
+      nome: l.querySelector('.escola-nome')?.textContent.trim(),
+      municipio,
+      diretoria: diretoriaPorMunicipio[normalizar(municipio)] ?? l.dataset.regiao,
+    };
+  });
 }
-const servico = criarServicoDocentes({ escolas: escolasDoDocumento });
+const resposta = await fetch(new URL('../../../../secretaria/escolas/', import.meta.url));
+if (!resposta.ok) throw new Error('Não foi possível consultar as escolas da rede.');
+const escolasBase = escolasDoDocumento(
+  new DOMParser().parseFromString(await resposta.text(), 'text/html'),
+);
+if (!escolasBase.length) throw new Error('O catálogo de escolas está indisponível.');
+const escolasDaRede = () => {
+  const locais = JSON.parse(localStorage.getItem('educahub:secretaria:escolas') ?? '[]');
+  if (!Array.isArray(locais) || locais.some((e) => !e || typeof e !== 'object'))
+    throw new Error(
+      'Os cadastros locais de escolas estão inválidos. Nenhum registro foi alterado.',
+    );
+  return [
+    ...new Map(
+      [...escolasBase, ...locais].map((escola) => [
+        escola.id,
+        {
+          ...escola,
+          diretoria:
+            escola.diretoria ??
+            diretoriaPorMunicipio[normalizar(escola.municipio)] ??
+            escola.regiao,
+        },
+      ]),
+    ).values(),
+  ];
+};
+const servico = criarServicoDocentes({ escolas: escolasDaRede });
+const parametros = new URLSearchParams(location.search);
+const secao = parametros.get('aba') === 'designacoes' ? 'designacoes' : 'professores';
+const titulo = secao === 'professores' ? 'Servidores da rede' : 'Designações escolares';
+document.title = `${titulo} (Secretaria) · EducaHub`;
+const ajuda = document.getElementById('ajuda-texto');
+if (ajuda)
+  ajuda.textContent =
+    secao === 'professores'
+      ? 'Consulte, cadastre e edite os servidores da rede. Informe o cargo e confira os dados funcionais e a documentação. Os dados são fictícios e ficam salvos somente neste navegador.'
+      : 'Consulte e gerencie as designações de professores para as escolas. Em Nova designação, escolha professor, disciplina, escola, vigência e carga horária. Os dados são fictícios e ficam salvos somente neste navegador.';
+for (const caminho of [
+  '../../../css/prototipo.css',
+  '../../../css/pages/secretaria/docentes.css',
+]) {
+  const folha = document.createElement('link');
+  folha.rel = 'stylesheet';
+  folha.href = new URL(caminho, import.meta.url).href;
+  document.head.append(folha);
+}
+main.innerHTML = `<header class="cabecalho-pagina" data-scope-7xoob3d3><h1 id="titulo-docentes" tabindex="-1" data-scope-7xoob3d3>${titulo}</h1><p class="suave" data-scope-7xoob3d3>${secao === 'professores' ? 'Cadastre e acompanhe os cargos, os dados funcionais e a documentação dos servidores da rede.' : 'Gerencie os vínculos dos professores com as unidades escolares, a vigência e a carga horária.'}</p></header>`;
 const area = document.createElement('div');
 area.className = 'secretaria-docentes';
 const filtro = (id, rotulo, lista = []) =>
@@ -38,8 +90,8 @@ area.innerHTML = `
   <p class="suave">Ambiente demonstrativo: use somente dados fictícios. Cadastros salvos neste navegador, sem envio à Secretaria.</p>
   <p id="docente-aviso" role="status" aria-live="polite" tabindex="-1"></p>
   <section id="professores-rede" class="card prototipo-card" aria-labelledby="titulo-professores">
-    <h2 id="titulo-professores">Professores da rede</h2>
-    <button type="button" id="novo-professor" class="btn btn-primario">Cadastrar professor</button>
+    <h2 id="titulo-professores">Servidores cadastrados</h2>
+    <button type="button" id="novo-professor" class="btn btn-primario">Cadastrar servidor</button>
     <div class="prototipo-form filtros">
       <label>Pesquisar por nome ou matrícula funcional<input id="busca-professor" type="search" /></label>
       ${filtro('filtro-disciplina', 'Disciplina')}${filtro('filtro-municipio', 'Município')}
@@ -49,10 +101,10 @@ area.innerHTML = `
         diretorias.map((d) => d[0]),
       )}
       ${filtro('filtro-funcional', 'Situação funcional', ['Cadastro pendente', 'Ativo', 'Inativo'])}
-      ${filtro('filtro-designacao', 'Designação', ['Sem designação', 'Designado'])}
+      ${filtro('filtro-cargo', 'Cargo')}
     </div><p id="contagem-professores" role="status"></p>
-    <div class="docentes-tabela" role="region" aria-label="Professores cadastrados" tabindex="0">
-      <table class="tabela"><caption>Cadastros funcionais da rede</caption><thead><tr><th scope="col">Professor / matrícula</th><th scope="col">Disciplinas</th><th scope="col">Funcional</th><th scope="col">Documentação</th><th scope="col">Designação</th><th scope="col">Ações</th></tr></thead><tbody id="lista-professores"></tbody></table>
+    <div class="docentes-tabela" role="region" aria-label="Servidores cadastrados" tabindex="0">
+      <table class="tabela"><caption>Cadastros funcionais da rede</caption><thead><tr><th scope="col">Servidor / matrícula</th><th scope="col">Cargo</th><th scope="col">Disciplinas</th><th scope="col">Funcional</th><th scope="col">Documentação</th><th scope="col">Ações</th></tr></thead><tbody id="lista-professores"></tbody></table>
     </div><div id="editor-professor" hidden></div>
   </section>
   <section id="designacoes-rede" class="card prototipo-card" aria-labelledby="titulo-designacoes">
@@ -75,11 +127,12 @@ area.innerHTML = `
 main.append(area);
 const atalhos = document.createElement('nav');
 atalhos.className = 'secretaria-docentes docentes-atalhos';
-atalhos.setAttribute('aria-label', 'Gerenciamento de docentes');
-atalhos.innerHTML =
-  '<a class="btn btn-secundario" href="#professores-rede">Professores da rede</a> <a class="btn btn-secundario" href="#designacoes-rede">Designações escolares</a>';
-main.prepend(atalhos);
+atalhos.setAttribute('aria-label', 'Cadastro de servidores');
+atalhos.innerHTML = '<a class="btn btn-secundario" href="?aba=servidores">Ir para Servidores</a>';
+if (secao === 'designacoes') main.append(atalhos);
 const $ = (id) => area.querySelector(`#${id}`);
+$('professores-rede').hidden = secao !== 'professores';
+$('designacoes-rede').hidden = secao !== 'designacoes';
 function avisar(mensagem, erro = false) {
   const aviso = $('docente-aviso');
   aviso.setAttribute('role', erro ? 'alert' : 'status');
@@ -126,8 +179,7 @@ function renderizar() {
     'designacao-ano',
     designacoes.map((d) => String(d.ano)),
   );
-  const designado = (p) =>
-    designacoes.some((d) => d.professorId === p.id && servico.naoEncerrada(d));
+  preencherFiltro('filtro-cargo', professores.map(cargoServidor));
   const lista = professores.filter(
     (p) =>
       normalizar(`${p.nome} ${p.matricula}`).includes(normalizar($('busca-professor').value)) &&
@@ -136,18 +188,17 @@ function renderizar() {
       (!$('filtro-municipio').value || p.municipio === $('filtro-municipio').value) &&
       (!$('filtro-diretoria').value || p.diretoria === $('filtro-diretoria').value) &&
       (!$('filtro-funcional').value || situacaoFuncional(p) === $('filtro-funcional').value) &&
-      (!$('filtro-designacao').value ||
-        (designado(p) ? 'Designado' : 'Sem designação') === $('filtro-designacao').value),
+      (!$('filtro-cargo').value || cargoServidor(p) === $('filtro-cargo').value),
   );
   $('lista-professores').innerHTML = lista
     .map(
       (p) =>
-        `<tr><th scope="row">${escape(p.nome)}<br>${escape(p.matricula || 'Matrícula pendente')}</th><td>${escape(disciplinasProfessor(p).join(', '))}</td><td>${escape(situacaoFuncional(p))}</td><td>${situacaoDocumental(p)}</td><td>${designado(p) ? 'Designado' : 'Sem designação'}</td><td class="docentes-acoes">${botao('ver-professor', p.id, 'Visualizar')}${botao('editar-professor', p.id, 'Editar')}${elegivel(p) ? botao('designar', p.id, 'Designar') : ''}${situacaoFuncional(p) !== 'Inativo' ? botao('inativar', p.id, 'Inativar') : ''}</td></tr>`,
+        `<tr><th scope="row">${escape(p.nome)}<br>${escape(p.matricula || 'Matrícula pendente')}</th><td>${escape(cargoServidor(p))}</td><td>${escape(disciplinasProfessor(p).join(', ') || 'Não se aplica')}</td><td>${escape(situacaoFuncional(p))}</td><td>${situacaoDocumental(p)}</td><td class="docentes-acoes">${botao('ver-professor', p.id, 'Visualizar')}${botao('editar-professor', p.id, 'Editar')}${situacaoFuncional(p) !== 'Inativo' ? botao('inativar', p.id, 'Inativar') : ''}</td></tr>`,
     )
     .join('');
   $('contagem-professores').textContent = lista.length
-    ? `${lista.length} professor(es) encontrado(s).`
-    : 'Nenhum professor encontrado. Cadastre um professor para começar.';
+    ? `${lista.length} servidor(es) encontrado(s).`
+    : 'Nenhum servidor encontrado. Cadastre um servidor para começar.';
   const vinculos = designacoes.filter((d) => {
     const p = professores.find((p) => p.id === d.professorId),
       e = escolas.find((e) => e.id === d.escolaId);
@@ -184,20 +235,40 @@ const pessoais = [
   ['endereco', 'Endereço'],
 ];
 const profissionais = [
+  ['cargo', 'Cargo'],
   ['matricula', 'Matrícula funcional', 'text', false],
   ['formacao', 'Formação acadêmica'],
   ['instituicao', 'Instituição de formação'],
   ['cargaHoraria', 'Carga horária semanal contratada (horas)', 'number'],
   ['ingresso', 'Data de ingresso', 'date'],
 ];
+const cargos = [
+  'Professor',
+  'Coordenador pedagógico',
+  'Diretor escolar',
+  'Vice-diretor escolar',
+  'Secretário escolar',
+  'Auxiliar de secretaria',
+  'Auxiliar administrativo',
+  'Bibliotecário',
+  'Técnico de informática',
+  'Cuidador escolar',
+  'Intérprete de Libras',
+  'Merendeiro',
+  'Porteiro',
+  'Vigilante',
+  'Auxiliar de serviços gerais',
+];
 function campo([nome, rotulo, tipo = 'text', obrigatorio = true]) {
+  if (nome === 'cargo')
+    return `<label>Cargo *<select name="cargo" required>${opcoes(cargos, 'Selecione o cargo')}</select></label>`;
   return `<label>${rotulo}${obrigatorio ? ' *' : ''}<input name="${nome}" type="${tipo}" ${obrigatorio ? 'required' : ''} ${tipo === 'number' ? 'min="0.1" step="0.1"' : ''} ${nome === 'nascimento' ? `max="${hojeLocal()}"` : ''} ${nome === 'cpf' ? 'inputmode="numeric" maxlength="14"' : ''} ${nome === 'cep' ? 'inputmode="numeric" maxlength="9"' : ''} ${nome === 'telefone' ? 'maxlength="15"' : ''} /></label>`;
 }
 function abrirProfessor(id, consulta = false) {
   const p = id ? servico.professores().find((p) => p.id === id) : {};
   const painel = $('editor-professor');
   painel.hidden = false;
-  painel.innerHTML = `<h3 tabindex="-1">${consulta ? 'Dados do professor' : id ? 'Editar professor' : 'Cadastrar professor'}</h3>
+  painel.innerHTML = `<h3 tabindex="-1">${consulta ? 'Dados do servidor' : id ? 'Editar servidor' : 'Cadastrar servidor'}</h3>
     <p>Use dados fictícios. Campos com * são obrigatórios. Sem matrícula funcional, o cadastro será salvo como pendente.</p>
     ${id && !p.documentos ? '<p>Cadastro anterior preservado. Ao atualizar, preencha os novos campos e registre a conferência demonstrativa.</p>' : ''}
     <form id="form-docente"><fieldset ${consulta ? 'disabled' : ''}><legend>Dados pessoais</legend><div class="prototipo-form">${pessoais.map(campo).join('')}</div></fieldset>
@@ -209,7 +280,7 @@ function abrirProfessor(id, consulta = false) {
         'Não informada',
       )}</select></label>
       <label>Situação funcional *<select name="situacaoFuncional" required>${opcoes(['Cadastro pendente', 'Ativo', 'Inativo'])}</select></label>
-    </div><fieldset class="docentes-disciplinas"><legend>Disciplinas ou áreas de atuação *</legend>${servico
+    </div><fieldset id="disciplinas-servidor" class="docentes-disciplinas"><legend>Disciplinas ou áreas de atuação docente *</legend>${servico
       .disciplinas()
       .map(
         (d, i) =>
@@ -218,11 +289,13 @@ function abrirProfessor(id, consulta = false) {
       .join('')}</fieldset></fieldset>
     <fieldset ${consulta ? 'disabled' : ''}><legend>Conferência documental simulada</legend>
       <p>Referência demonstrativa de convocação e contratação, especialmente de temporários. Não representa uma lista universal de exigências legais. Nenhum arquivo, imagem ou dado bancário é solicitado ou armazenado.</p>
-      <p>Somente documentos conferidos (ou condicionais que não se aplicam) tornam a documentação regular. Pendências permitem salvar, mas impedem designar.</p>
+      <p>Somente documentos conferidos (ou condicionais que não se aplicam) tornam a documentação regular. Cadastros com pendências podem ser salvos para conferência posterior.</p>
       <div class="prototipo-form">${DOCUMENTOS.map(([chave, nome, condicional]) => `<label>${escape(nome)}${condicional ? ' (condicional)' : ''}<select name="documento-${chave}">${['Pendente', 'Apresentado', 'Conferido', ...(condicional ? ['Não se aplica'] : [])].map((v) => `<option>${v}</option>`).join('')}</select></label>`).join('')}</div>
       <p>Referências: <a href="https://seduc.se.gov.br/seduc-publica-segunda-convocacao-para-contratacao-de-professor-temporario/" target="_blank" rel="noopener">Convocação de professores temporários</a>; <a href="https://seduc.se.gov.br/seduc-prorroga-prazo-para-entrega-de-documentos-dos-convocados-para-professores-merendeiros-e-executores-de-servicos-basicos/" target="_blank" rel="noopener">Entrega de documentos</a>.</p>
     </fieldset>${consulta ? '' : '<button class="btn btn-primario" type="submit">Salvar cadastro</button>'} <button class="btn btn-secundario" type="button" data-fechar="professor">${consulta ? 'Fechar' : 'Cancelar'}</button></form>`;
   const form = $('form-docente');
+  if (id && !cargos.includes(cargoServidor(p)))
+    form.elements.cargo.add(new Option(cargoServidor(p), cargoServidor(p)));
   [
     ...pessoais,
     ...profissionais,
@@ -232,8 +305,23 @@ function abrirProfessor(id, consulta = false) {
     ['situacaoFuncional'],
   ].forEach(([nome]) => {
     form.elements.namedItem(nome).value =
-      p[nome] ?? (nome === 'situacaoFuncional' ? situacaoFuncional(p) : '');
+      p[nome] ??
+      (nome === 'cargo'
+        ? id
+          ? cargoServidor(p)
+          : ''
+        : nome === 'situacaoFuncional'
+          ? situacaoFuncional(p)
+          : '');
   });
+  const cargo = form.elements.cargo;
+  const ajustarCargo = () => {
+    const docente = cargoDocente({ cargo: cargo.value });
+    $('disciplinas-servidor').hidden = !docente;
+    $('disciplinas-servidor').disabled = consulta || !docente;
+  };
+  cargo.addEventListener('change', ajustarCargo);
+  ajustarCargo();
   form
     .querySelectorAll('[name="disciplinas"]')
     .forEach((c) => (c.checked = disciplinasProfessor(p).includes(c.value)));
@@ -284,7 +372,7 @@ function abrirProfessor(id, consulta = false) {
             ? 'Cadastro salvo. Matrícula funcional pendente.'
             : id
               ? 'Cadastro atualizado com sucesso.'
-              : 'Professor cadastrado com sucesso.',
+              : 'Servidor cadastrado com sucesso.',
       );
       $('novo-professor').focus();
     });
@@ -436,17 +524,16 @@ area.addEventListener('click', (event) => {
   executar(() => {
     if (acao === 'ver-professor') abrirProfessor(id, true);
     if (acao === 'editar-professor') abrirProfessor(id);
-    if (acao === 'designar') abrirDesignacao(undefined, id);
     if (acao === 'ver-designacao') abrirDesignacao(id, '', true);
     if (acao === 'editar-designacao') abrirDesignacao(id);
     if (acao === 'encerrar') abrirEncerramento(id);
     if (
       acao === 'inativar' &&
-      window.confirm('Inativar este professor? O cadastro e o histórico serão preservados.')
+      window.confirm('Inativar este servidor? O cadastro e o histórico serão preservados.')
     ) {
       servico.inativar(id);
       renderizar();
-      avisar('Professor inativado. Histórico preservado.');
+      avisar('Servidor inativado. Histórico preservado.');
     }
   });
 });
@@ -455,3 +542,6 @@ window.addEventListener('storage', (e) => {
 });
 window.addEventListener('educahub:dados-atualizados', () => executar(renderizar));
 executar(renderizar);
+if (secao === 'designacoes' && parametros.get('professor'))
+  executar(() => abrirDesignacao(undefined, parametros.get('professor')));
+else document.getElementById('titulo-docentes').focus();

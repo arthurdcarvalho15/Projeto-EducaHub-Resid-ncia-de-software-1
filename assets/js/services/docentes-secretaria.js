@@ -68,8 +68,12 @@ export function situacaoDocumental(p) {
     : 'Pendente';
 }
 export const situacaoFuncional = (p) => p.situacaoFuncional ?? 'Ativo';
+export const cargoServidor = (p) => p.cargo ?? 'Professor';
+export const cargoDocente = (p) =>
+  /^(professor(a)?|docente)(\s|$)/.test(normalizar(cargoServidor(p)));
 export const elegivel = (p) =>
   Boolean(p) &&
+  cargoDocente(p) &&
   situacaoFuncional(p) === 'Ativo' &&
   situacaoDocumental(p) === 'Regular' &&
   Boolean(p.matricula);
@@ -208,6 +212,8 @@ export function criarServicoDocentes({
       'fimContrato',
     ])
       p[campo] = texto(dados[campo]);
+    p.cargo = texto(dados.cargo ?? anterior?.cargo ?? 'Professor');
+    if (!p.cargo || p.cargo.length > 80) falhar('Informe um cargo com até 80 caracteres.');
     for (const campo of [
       'nome',
       'cpf',
@@ -228,14 +234,14 @@ export function criarServicoDocentes({
     if (!cpfValidator(p.cpf)) falhar('Informe um CPF válido.');
     p.cpf = digitos(p.cpf);
     if (lista.some((outro) => outro.id !== id && outro.cpf && digitos(outro.cpf) === p.cpf))
-      falhar('Já existe um professor com este CPF.');
+      falhar('Já existe um servidor com este CPF.');
     if (
       p.matricula &&
       lista.some(
         (outro) => outro.id !== id && normalizar(outro.matricula) === normalizar(p.matricula),
       )
     )
-      falhar('Já existe um professor com esta matrícula funcional.');
+      falhar('Já existe um servidor com esta matrícula funcional.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) falhar('Informe um e-mail válido.');
     if (![10, 11].includes(digitos(p.telefone).length) || digitos(p.cep).length !== 8)
       falhar('Informe telefone e CEP válidos.');
@@ -250,10 +256,15 @@ export function criarServicoDocentes({
     p.cargaHoraria = Number(dados.cargaHoraria);
     if (!Number.isFinite(p.cargaHoraria) || p.cargaHoraria <= 0)
       falhar('Informe uma carga horária semanal maior que zero.');
-    p.disciplinas = [...new Set((dados.disciplinas ?? []).map(texto).filter(Boolean))];
-    if (!p.disciplinas.length || p.disciplinas.some((d) => !disciplinas().includes(d)))
+    p.disciplinas = cargoDocente(p)
+      ? [...new Set((dados.disciplinas ?? []).map(texto).filter(Boolean))]
+      : [];
+    if (
+      cargoDocente(p) &&
+      (!p.disciplinas.length || p.disciplinas.some((d) => !disciplinas().includes(d)))
+    )
       falhar('Selecione pelo menos uma disciplina ou área de atuação válida.');
-    p.disciplina = p.disciplinas[0];
+    p.disciplina = p.disciplinas[0] ?? '';
     p.contato = p.email;
     if (anterior && anterior.nome !== p.nome) {
       const usaNome = (valor) => valor === anterior.nome;
@@ -288,6 +299,8 @@ export function criarServicoDocentes({
       p.documentos[chave] = estado;
     });
     const vinculos = designacoes().filter((d) => d.professorId === id && naoEncerrada(d));
+    if (vinculos.length && !cargoDocente(p))
+      falhar('Encerre ou trate as designações ativas antes de alterar o cargo docente.');
     if (vinculos.length && (p.situacaoFuncional !== 'Ativo' || situacaoDocumental(p) !== 'Regular'))
       falhar('Encerre ou trate as designações ativas antes de tornar este cadastro inelegível.');
     if (vinculos.some((d) => !p.disciplinas.includes(d.disciplinaId)))
@@ -306,17 +319,17 @@ export function criarServicoDocentes({
     };
     if (anterior) lista[lista.indexOf(anterior)] = salvo;
     else lista.push(salvo);
-    gravar(CHAVES.professores, lista, 'Não foi possível salvar o professor. Tente novamente.');
+    gravar(CHAVES.professores, lista, 'Não foi possível salvar o servidor. Tente novamente.');
     return salvo;
   }
   function inativar(id) {
     const lista = professores(),
       p = lista.find((p) => p.id === id);
-    if (!p) falhar('Professor não encontrado.');
+    if (!p) falhar('Servidor não encontrado.');
     if (designacoes().some((d) => d.professorId === id && naoEncerrada(d)))
-      falhar('Encerre as designações ativas antes de inativar o professor.');
+      falhar('Encerre as designações ativas antes de inativar o servidor.');
     p.situacaoFuncional = 'Inativo';
-    gravar(CHAVES.professores, lista, 'Não foi possível salvar o professor. Tente novamente.');
+    gravar(CHAVES.professores, lista, 'Não foi possível salvar o servidor. Tente novamente.');
   }
   function dependencias(d) {
     const p = professores().find((p) => p.id === d.professorId),
