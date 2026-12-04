@@ -23,6 +23,7 @@ const opcoes = (lista, vazio = 'Selecione') =>
   lista.map((v) => `<option value="${escape(v)}">${escape(v)}</option>`).join('');
 const botao = (acao, id, rotulo) =>
   `<button class="btn btn-secundario" type="button" data-acao="${acao}" data-id="${escape(id)}">${rotulo}</button>`;
+const nomeExibicao = (p) => `${p.nome}${p.origem === 'demonstracao' ? ' (exemplo fictício)' : ''}`;
 function escolasDoDocumento(doc) {
   return [...doc.querySelectorAll('#corpo-escolas tr')].map((l) => {
     const municipio = l.cells[1]?.textContent.trim();
@@ -109,6 +110,7 @@ area.innerHTML = `
   </section>
   <section id="designacoes-rede" class="card prototipo-card" aria-labelledby="titulo-designacoes">
     <h2 id="titulo-designacoes">Designações escolares</h2>
+    <p>Use os professores marcados como “exemplo fictício” para testar uma designação. Os registros ficam apenas neste navegador.</p>
     <button type="button" id="nova-designacao" class="btn btn-primario">Nova designação</button>
     <div class="prototipo-form filtros">
       <label>Pesquisar professor ou matrícula<input id="designacao-busca" type="search" /></label>
@@ -193,7 +195,7 @@ function renderizar() {
   $('lista-professores').innerHTML = lista
     .map(
       (p) =>
-        `<tr><th scope="row">${escape(p.nome)}<br>${escape(p.matricula || 'Matrícula pendente')}</th><td>${escape(cargoServidor(p))}</td><td>${escape(disciplinasProfessor(p).join(', ') || 'Não se aplica')}</td><td>${escape(situacaoFuncional(p))}</td><td>${situacaoDocumental(p)}</td><td class="docentes-acoes">${botao('ver-professor', p.id, 'Visualizar')}${botao('editar-professor', p.id, 'Editar')}${situacaoFuncional(p) !== 'Inativo' ? botao('inativar', p.id, 'Inativar') : ''}</td></tr>`,
+        `<tr><th scope="row">${escape(nomeExibicao(p))}<br>${escape(p.matricula || 'Matrícula pendente')}</th><td>${escape(cargoServidor(p))}</td><td>${escape(disciplinasProfessor(p).join(', ') || 'Não se aplica')}</td><td>${escape(situacaoFuncional(p))}</td><td>${situacaoDocumental(p)}</td><td class="docentes-acoes">${botao('ver-professor', p.id, 'Visualizar')}${botao('editar-professor', p.id, 'Editar')}${situacaoFuncional(p) !== 'Inativo' ? botao('inativar', p.id, 'Inativar') : ''}</td></tr>`,
     )
     .join('');
   $('contagem-professores').textContent = lista.length
@@ -216,7 +218,7 @@ function renderizar() {
     .map((d) => {
       const p = professores.find((p) => p.id === d.professorId),
         e = escolas.find((e) => e.id === d.escolaId);
-      return `<tr><th scope="row">${escape(p?.nome ?? 'Cadastro indisponível')}<br>${escape(p?.matricula)}</th><td>${escape(d.disciplinaId)}</td><td>${escape(e?.nome ?? 'Escola indisponível')}<br>${escape(e?.municipio)}</td><td>${escape(d.ano)}</td><td>${escape(d.cargaHoraria)} h</td><td>${escape(d.inicio)} a ${escape(d.fim || `${d.ano}-12-31`)}</td><td>${estadoDesignacao(d)}</td><td class="docentes-acoes">${botao('ver-designacao', d.id, 'Visualizar')}${d.situacao !== 'Encerrada' ? botao('editar-designacao', d.id, 'Editar') + botao('encerrar', d.id, 'Encerrar') : ''}</td></tr>`;
+      return `<tr><th scope="row">${escape(p ? nomeExibicao(p) : 'Cadastro indisponível')}<br>${escape(p?.matricula)}</th><td>${escape(d.disciplinaId)}</td><td>${escape(e?.nome ?? 'Escola indisponível')}<br>${escape(e?.municipio)}</td><td>${escape(d.ano)}</td><td>${escape(d.cargaHoraria)} h</td><td>${escape(d.inicio)} a ${escape(d.fim || `${d.ano}-12-31`)}</td><td>${estadoDesignacao(d)}</td><td class="docentes-acoes">${botao('ver-designacao', d.id, 'Visualizar')}${d.situacao !== 'Encerrada' ? botao('editar-designacao', d.id, 'Editar') + botao('encerrar', d.id, 'Encerrar') : ''}</td></tr>`;
     })
     .join('');
   $('contagem-designacoes').textContent = vinculos.length
@@ -392,7 +394,7 @@ function abrirDesignacao(id, professorId = '', consulta = false) {
         .filter((p) => elegivel(p) || p.id === d.professorId)
         .map(
           (p) =>
-            `<option value="${escape(p.id)}">${escape(p.nome)} · ${escape(p.matricula)}</option>`,
+            `<option value="${escape(p.id)}">${escape(nomeExibicao(p))} · ${escape(p.matricula)}</option>`,
         )
         .join('')}</select></label>
       <label>Disciplina *<select name="disciplinaId" required></select></label>
@@ -541,7 +543,10 @@ window.addEventListener('storage', (e) => {
   if (e.key?.startsWith('educahub:')) executar(renderizar);
 });
 window.addEventListener('educahub:dados-atualizados', () => executar(renderizar));
-executar(renderizar);
+executar(() => {
+  if (secao === 'designacoes') servico.prepararExemplos();
+  renderizar();
+});
 if (secao === 'designacoes' && parametros.get('professor'))
   executar(() => abrirDesignacao(undefined, parametros.get('professor')));
 else document.getElementById('titulo-docentes').focus();

@@ -64,6 +64,19 @@
 .secretaria-docentes select {
   min-height: 45px;
 }
+.secretaria-docentes select {
+  min-width: 0;
+  padding-right: 3.5rem;
+}
+.secretaria-docentes select::picker-icon {
+  width: 2rem;
+  height: 2rem;
+  top: 50%;
+  bottom: auto;
+  right: 0.5rem;
+  translate: 0 -50%;
+  background-size: contain;
+}
 .secretaria-docentes .docentes-acoes button {
   margin: 0.2rem;
 }

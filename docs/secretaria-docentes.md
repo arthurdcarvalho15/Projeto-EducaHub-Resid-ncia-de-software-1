@@ -54,6 +54,10 @@ Há uma proteção pontual: se o nome antigo estiver em turmas, horários ou aul
 
 Acesse **Designações** no menu ou `/secretaria/?aba=designacoes` e use **Nova designação**. Somente servidores com cargo docente, ativos, documentados e com matrícula são apresentados para novos vínculos.
 
+Ao abrir a seção, são disponibilizados os professores fictícios Carlos Menezes (Matemática e Física), Ana Paula Santos (Língua Portuguesa e História) e Juliana Ribeiro (Ciências e Biologia). Seus cadastros demonstrativos incluem matrícula, cargo Professor, documentação simulada regular e carga de 40 horas semanais. Os nomes são identificados como “exemplo fictício” no seletor e nas listagens. As designações só são criadas após preencher o formulário e confirmar.
+
+Os exemplos são acrescentados ao cadastro local de Servidores sem substituir registros com o mesmo ID, CPF ou matrícula. A recarga não duplica nem reinicializa os exemplos editados ou inativados; os demais cadastros e vínculos são preservados. O ID de Carlos é o mesmo do contexto demonstrativo do professor.
+
 A seleção carrega habilitações, formação, vínculo e carga contratada. O formulário mostra horas contratadas, pico distribuído no período e disponibilidade. Diretoria e município filtram a tabela existente de escolas; escolhas incompatíveis são limpas. A vigência deve estar no ano letivo selecionado. Revise os dados e confirme antes de salvar.
 
 A disponibilidade usa o pico de compromissos simultâneos nas datas de início dos intervalos sobrepostos, com limites inclusivos. Dessa forma, duas designações consecutivas de 30 h não são somadas como 60 h; durante cada intervalo, a jornada continua validada. Anos diferentes e períodos sem sobreposição não comprometem a disponibilidade. Na edição, o próprio vínculo é excluído temporariamente do cálculo.

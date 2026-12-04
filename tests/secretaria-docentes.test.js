@@ -74,6 +74,58 @@ test('cadastro válido é único, persistente e independente de designação', (
   assert.equal(mapa.has(CHAVES.turmas), false);
 });
 
+test('exemplos de professores possuem dados válidos e permitem salvar designações', () => {
+  const { s, reabrir } = preparar();
+  assert.equal(s.prepararExemplos(), 3);
+  const exemplos = s.professores();
+  assert.equal(exemplos.length, 3);
+  for (const professor of exemplos) {
+    assert.equal(professor.origem, 'demonstracao');
+    assert.ok(elegivel(professor));
+    s.salvarProfessor(professor, professor.id);
+    const vinculo = s.salvarDesignacao(
+      designacao(professor.id, {
+        disciplinaId: professor.disciplinas[0],
+      }),
+    );
+    assert.equal(vinculo.professorId, professor.id);
+  }
+  assert.equal(reabrir().prepararExemplos(), 0);
+  assert.equal(reabrir().professores().length, 3);
+  assert.equal(reabrir().designacoes().length, 3);
+});
+
+test('exemplos preservam cadastros com o mesmo CPF e não restauram professores inativados', () => {
+  const { s, mapa } = preparar();
+  const existente = s.salvarProfessor(cadastro({ nome: 'Servidor já cadastrado' }));
+  assert.equal(s.prepararExemplos(), 2);
+  assert.deepEqual(
+    s.professores().find((p) => p.id === existente.id),
+    existente,
+  );
+  const exemplo = s.professores().find((p) => p.origem === 'demonstracao');
+  s.inativar(exemplo.id);
+  const antes = mapa.get(CHAVES.professores);
+  assert.equal(s.prepararExemplos(), 0);
+  assert.equal(mapa.get(CHAVES.professores), antes);
+  assert.equal(s.professores().find((p) => p.id === exemplo.id).situacaoFuncional, 'Inativo');
+  assert.equal(mapa.has(CHAVE_DESIGNACOES), false);
+  assert.equal(mapa.has(CHAVES.turmas), false);
+});
+
+test('falha de armazenamento ou dados inválidos não são sobrescritos ao preparar exemplos', () => {
+  const { s, mapa, local } = preparar();
+  mapa.set(CHAVES.professores, '{inválido');
+  assert.throws(() => s.prepararExemplos(), /inválidos/);
+  assert.equal(mapa.get(CHAVES.professores), '{inválido');
+  mapa.set(CHAVES.professores, '[]');
+  local.setItem = () => {
+    throw new Error('quota');
+  };
+  assert.throws(() => s.prepararExemplos(), /Não foi possível preparar/);
+  assert.equal(mapa.get(CHAVES.professores), '[]');
+});
+
 test('servidor não docente salva cargo sem disciplinas e mantém o cargo ao editar e recarregar', () => {
   const { s, reabrir, mapa } = preparar();
   const servidor = s.salvarProfessor(

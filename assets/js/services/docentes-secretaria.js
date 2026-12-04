@@ -1,5 +1,6 @@
 import { CHAVES } from './prototipo.js';
 import { cpfValidator } from '../utils/cpfValidator.js';
+import { professoresExemploSecretaria } from './professores-exemplo-secretaria.js';
 
 export const CHAVE_DESIGNACOES = 'educahub:designacoes:v1';
 export const DOCUMENTOS = [
@@ -132,6 +133,30 @@ export function criarServicoDocentes({
     return lista;
   }
   const designacoes = () => ler(CHAVE_DESIGNACOES);
+  function prepararExemplos() {
+    const lista = professores();
+    const novos = professoresExemploSecretaria.filter(
+      (exemplo) =>
+        !lista.some(
+          (p) =>
+            p.id === exemplo.id ||
+            (p.cpf && digitos(p.cpf) === exemplo.cpf) ||
+            normalizar(p.matricula) === normalizar(exemplo.matricula),
+        ),
+    );
+    if (!novos.length) return 0;
+    const exemplos = novos.map((exemplo) => ({
+      ...structuredClone(exemplo),
+      documentos: Object.fromEntries(DOCUMENTOS.map(([id]) => [id, 'Conferido'])),
+      atualizadoEm: hoje(),
+    }));
+    gravar(
+      CHAVES.professores,
+      [...lista, ...exemplos],
+      'Não foi possível preparar os professores fictícios. Tente novamente.',
+    );
+    return exemplos.length;
+  }
   const escolasDisponiveis = () => escolas().filter((e) => e.id && e.nome);
   function disciplinas() {
     return [
@@ -465,6 +490,7 @@ export function criarServicoDocentes({
   }
   return {
     professores,
+    prepararExemplos,
     designacoes,
     escolas: escolasDisponiveis,
     disciplinas,
