@@ -47,6 +47,10 @@ main.escola-gestao {
   justify-content: flex-end;
   gap: 0.75rem;
 }
+.escola-gestao .escola-encerramento .escola-confirmacao-acoes {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
 .escola-gestao .escola-confirmacao .btn {
   min-width: 45px;
   min-height: 45px;
@@ -416,6 +420,26 @@ main.escola-gestao {
   width: 16rem;
   min-width: 16rem;
 }
+.escola-gestao .turma-dados td,
+.escola-gestao .turma-dados th,
+.escola-gestao .turma-acoes-linha td {
+  border-bottom: 0;
+}
+.escola-gestao .turma-acoes-linha td {
+  padding-top: 0;
+  border-bottom: 1px solid var(--borda);
+}
+.escola-gestao .turma-acoes-linha .turma-acoes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(30rem, 100%);
+  min-width: 0;
+  margin-left: auto;
+}
+.escola-gestao .turma-acoes-linha .turma-acoes .btn {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+}
 .escola-gestao .escola-tabela {
   overflow: visible;
   max-width: none;
@@ -451,15 +475,13 @@ main.escola-gestao {
   text-align: center;
   justify-content: center;
 }
-.escola-gestao .turma-acoes-secundarias {
-  display: contents;
-}
 .escola-gestao .turma-modal-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  flex-direction: row-reverse;
 }
 .escola-gestao #distribuicao-escolar #painel-turma > h3:nth-of-type(2),
 .escola-gestao #distribuicao-escolar #painel-turma > h3:nth-of-type(2) ~ * {
@@ -488,7 +510,7 @@ main.escola-gestao {
     max-width: 100%;
   }
   .escola-gestao .turma-acoes {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-width: 17rem;
   }
   .escola-gestao .prototipo-form {

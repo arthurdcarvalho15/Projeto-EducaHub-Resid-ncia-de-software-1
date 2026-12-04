@@ -63,7 +63,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     <section class="card prototipo-card escola-secao" id="turmas-escola" aria-labelledby="titulo-turmas"><h2 id="titulo-turmas">Turmas da escola</h2>
       <div class="prototipo-form escola-filtros"><label>Pesquisar identificação<input id="turma-busca" type="search" /></label>${filtro('turma-ano', 'Ano letivo')}${filtro('turma-serie', 'Série')}${filtro('turma-turno', 'Turno', TURNOS)}${filtro('turma-situacao', 'Situação', ['Ativa', 'Planejada', 'Encerrada', 'Inativa'])}</div>
       <p id="turma-contagem" role="status"></p><p id="turmas-pendentes"></p>
-      <div class="escola-tabela" role="region" tabindex="0" aria-label="Turmas da unidade"><table><caption>Turmas por escola e período</caption><thead><tr><th scope="col">Identificação</th><th scope="col">Etapa / série</th><th scope="col">Turno</th><th scope="col">Ano letivo</th><th scope="col">Matriculados / vagas</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="turmas-lista"></tbody></table></div><div id="consulta-grade" class="horario-turma" hidden><div class="grade-cabecalho"><h3 id="titulo-grade-consulta" tabindex="-1"></h3><button type="button" class="btn btn-secundario" data-acao="fechar-grade">Fechar grade</button></div><p id="resumo-grade-consulta"></p><div id="conteudo-grade-consulta"></div></div><div id="turma-editor" role="dialog" aria-modal="true" aria-label="Informações da turma" hidden></div>
+      <div class="escola-tabela" role="region" tabindex="0" aria-label="Turmas da unidade"><table><caption>Turmas por escola e período</caption><thead><tr><th scope="col">Identificação</th><th scope="col">Etapa / série</th><th scope="col">Turno</th><th scope="col">Ano letivo</th><th scope="col">Matriculados / vagas</th><th scope="col">Situação</th></tr></thead><tbody id="turmas-lista"></tbody></table></div><div id="consulta-grade" class="horario-turma" hidden><div class="grade-cabecalho"><h3 id="titulo-grade-consulta" tabindex="-1"></h3><button type="button" class="btn btn-secundario" data-acao="fechar-grade">Fechar grade</button></div><p id="resumo-grade-consulta"></p><div id="conteudo-grade-consulta"></div></div><div id="turma-editor" role="dialog" aria-modal="true" aria-label="Informações da turma" hidden></div>
     </section>
     ${
       distribuicao
@@ -322,7 +322,7 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
     $('turmas-lista').innerHTML = visiveis
       .map(
         (t) =>
-          `<tr><th scope="row">${escapar(t.nome)}</th><td>${escapar(t.etapa || 'Etapa não informada')}<br>${escapar(t.serie || 'Série não informada')}</td><td>${escapar(t.turno)}</td><td>${anoTurma(t) ?? 'Sem ano definido'}</td><td class="ocupacao-turma">${escapar(ocupacaoTexto(t))}</td><td>${escapar(t.situacao || 'Ativa')}</td><td><div class="turma-acoes" role="group" aria-label="Ações de ${escapar(t.nome)}">${distribuicao ? botao('ver-horario', t.id, 'Visualizar horário') : ''}${servico.emAberto(t) ? `<div class="turma-acoes-secundarias">${botao('encerrar-turma', t.id, 'Encerrar turma')}</div>` : ''}${botao('ver-turma', t.id, 'Detalhes da turma')}${servico.emAberto(t) ? botao('inativar-turma', t.id, 'Inativar turma') : ''}</div></td></tr>`,
+          `<tr class="turma-dados"><th scope="row">${escapar(t.nome)}</th><td>${escapar(t.etapa || 'Etapa não informada')}<br>${escapar(t.serie || 'Série não informada')}</td><td>${escapar(t.turno)}</td><td>${anoTurma(t) ?? 'Sem ano definido'}</td><td class="ocupacao-turma">${escapar(ocupacaoTexto(t))}</td><td>${escapar(t.situacao || 'Ativa')}</td></tr><tr class="turma-acoes-linha"><td colspan="6"><div class="turma-acoes" role="group" aria-label="Ações de ${escapar(t.nome)}">${botao('ver-turma', t.id, 'Detalhes da turma')}${distribuicao ? botao('ver-horario', t.id, 'Horário') : ''}${servico.emAberto(t) ? botao('encerrar-turma', t.id, 'Encerrar turma') : ''}</div></td></tr>`,
       )
       .join('');
     $('turma-contagem').textContent = visiveis.length
@@ -689,15 +689,6 @@ export async function iniciarGestaoEscola({ distribuicao = false } = {}) {
         dialogoEncerramento.showModal();
         $('titulo-verificacao-encerramento').focus({ preventScroll: true });
         dialogoEncerramento.scrollTop = 0;
-      }
-      if (
-        acao === 'inativar-turma' &&
-        window.confirm('Confirmar a alteração de situação? O histórico será preservado.')
-      ) {
-        $('turma-editor').hidden = true;
-        servico.encerrarTurma(id, 'Inativa');
-        renderizar();
-        avisar('Situação da turma atualizada. Histórico preservado.');
       }
       if (acao === 'remover-professor') {
         servico.desvincularProfessor($('seletor-turma').value, btn.dataset.disciplina);
