@@ -233,6 +233,13 @@ try {
     );
     if (ctx.anos.length) seletores[0].value = String(ctx.anos.at(-1));
     turmasDoAno();
+    if (ctx.demonstracao && ctx.turmas.length) {
+      seletores[1].value = (
+        ctx.turmas.find((turma) => turma.id === 'turma-demo-8b') ?? ctx.turmas[0]
+      ).id;
+      disciplinasDaTurma();
+      seletores[3].value = '4';
+    }
     anterior = estadoSeletores();
     if (!ctx.turmas.length) ocultar('Você não possui turmas vinculadas para lançamento de notas.');
     else carregar();

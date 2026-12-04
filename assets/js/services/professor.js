@@ -1,6 +1,11 @@
 import { CHAVES } from './prototipo.js';
-import { professorDemo, turmasDemo, notasDemo } from './dados-professor.js';
-import { dataLocal, diaSemana, validarDataAula } from './calendario-professor.js';
+import { professorDemo, turmasDemo, notasDemo, aulasDemo } from './dados-professor.js';
+import {
+  calendarioProfessor,
+  dataLocal,
+  diaSemana,
+  validarDataAula,
+} from './calendario-professor.js';
 
 export const PERIODOS = ['1', '2', '3', '4'];
 export const MEDIA_MINIMA = 6;
@@ -84,81 +89,90 @@ export function criarServicoProfessor({
       id: identificar(`professor:${professor.cpf ?? professor.nome}`, professor.id),
       nome: professor.nome,
     };
-    const demonstracao = local.getItem(CHAVES.turmas) === null;
+    let demonstracao = local.getItem(CHAVES.turmas) === null;
     const fontes = demonstracao ? structuredClone(turmasDemo) : ler(CHAVES.turmas, [], true);
     const anoAtivo = ler(CHAVES.ano, { ativo: 2026 })?.ativo ?? 2026;
-    const turmas = fontes.flatMap((turma) => {
-      if (!turma || typeof turma.nome !== 'string') return [];
-      const ano = Number(turma.ano ?? anoAtivo);
-      const turmaId = identificar(`turma:${ano}:${turma.nome}`, turma.id);
-      const disciplinas = Object.entries(turma.professores ?? {}).flatMap(([nome, atribuido]) => {
-        const vinculado =
-          typeof atribuido === 'object' && atribuido !== null
-            ? String(atribuido.id) === ativo.id || (!atribuido.id && atribuido.nome === ativo.nome)
-            : atribuido === ativo.nome || String(atribuido) === ativo.id;
-        return vinculado
-          ? [
+    const converterTurmas = (fontes) =>
+      fontes.flatMap((turma) => {
+        if (!turma || typeof turma.nome !== 'string') return [];
+        const ano = Number(turma.ano ?? turma.anoLetivo ?? anoAtivo);
+        const turmaId = identificar(`turma:${ano}:${turma.nome}`, turma.id);
+        const disciplinas = Object.entries(turma.professores ?? {}).flatMap(([nome, atribuido]) => {
+          const vinculado =
+            typeof atribuido === 'object' && atribuido !== null
+              ? String(atribuido.professorId ?? atribuido.id) === ativo.id ||
+                (!atribuido.professorId && !atribuido.id && atribuido.nome === ativo.nome)
+              : atribuido === ativo.nome || String(atribuido) === ativo.id;
+          return vinculado
+            ? [
+                {
+                  id: identificar(
+                    `disciplina:${nome}`,
+                    nome === 'Matemática' ? 'disc-matematica' : undefined,
+                  ),
+                  nome,
+                },
+              ]
+            : [];
+        });
+        if (!disciplinas.length) return [];
+        const repetidos = new Map();
+        const alunos = (
+          Array.isArray(turma.alunosLista)
+            ? turma.alunosLista
+            : Array.isArray(turma.alunos)
+              ? turma.alunos
+              : []
+        ).flatMap((aluno) => {
+          const nome = typeof aluno === 'string' ? aluno : aluno?.nome;
+          if (typeof nome !== 'string' || !nome.trim()) return [];
+          const repetido = repetidos.get(nome) ?? 0;
+          repetidos.set(nome, repetido + 1);
+          return [
+            {
+              id: identificar(
+                `aluno:${turmaId}:${nome}:${repetido}`,
+                typeof aluno === 'object' ? aluno.id : undefined,
+              ),
+              nome,
+            },
+          ];
+        });
+        const horarios = (Array.isArray(turma.horarios) ? turma.horarios : []).flatMap(
+          (horario) => {
+            const disciplina = disciplinas.find(
+              (d) => d.nome === horario.materia || d.id === horario.disciplinaId,
+            );
+            const autorizado = horario.professorId
+              ? String(horario.professorId) === ativo.id
+              : horario.professor === ativo.nome;
+            if (
+              !disciplina ||
+              !autorizado ||
+              !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(horario.inicio) ||
+              !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(horario.fim) ||
+              horario.inicio >= horario.fim
+            )
+              return [];
+            return [
               {
+                ...horario,
                 id: identificar(
-                  `disciplina:${nome}`,
-                  nome === 'Matemática' ? 'disc-matematica' : undefined,
+                  `horario:${turmaId}:${disciplina.id}:${horario.data ?? horario.dia}:${horario.inicio}:${horario.fim}`,
+                  horario.id,
                 ),
-                nome,
+                disciplinaId: disciplina.id,
               },
-            ]
-          : [];
-      });
-      if (!disciplinas.length) return [];
-      const repetidos = new Map();
-      const alunos = (
-        Array.isArray(turma.alunosLista)
-          ? turma.alunosLista
-          : Array.isArray(turma.alunos)
-            ? turma.alunos
-            : []
-      ).flatMap((aluno) => {
-        const nome = typeof aluno === 'string' ? aluno : aluno?.nome;
-        if (typeof nome !== 'string' || !nome.trim()) return [];
-        const repetido = repetidos.get(nome) ?? 0;
-        repetidos.set(nome, repetido + 1);
-        return [
-          {
-            id: identificar(
-              `aluno:${turmaId}:${nome}:${repetido}`,
-              typeof aluno === 'object' ? aluno.id : undefined,
-            ),
-            nome,
+            ];
           },
-        ];
-      });
-      const horarios = (Array.isArray(turma.horarios) ? turma.horarios : []).flatMap((horario) => {
-        const disciplina = disciplinas.find(
-          (d) => d.nome === horario.materia || d.id === horario.disciplinaId,
         );
-        const autorizado = horario.professorId
-          ? String(horario.professorId) === ativo.id
-          : horario.professor === ativo.nome;
-        if (
-          !disciplina ||
-          !autorizado ||
-          !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(horario.inicio) ||
-          !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(horario.fim) ||
-          horario.inicio >= horario.fim
-        )
-          return [];
-        return [
-          {
-            ...horario,
-            id: identificar(
-              `horario:${turmaId}:${disciplina.id}:${horario.data ?? horario.dia}:${horario.inicio}:${horario.fim}`,
-              horario.id,
-            ),
-            disciplinaId: disciplina.id,
-          },
-        ];
+        return [{ id: turmaId, nome: turma.nome, ano, disciplinas, alunos, horarios }];
       });
-      return [{ id: turmaId, nome: turma.nome, ano, disciplinas, alunos, horarios }];
-    });
+    let turmas = converterTurmas(fontes);
+    if (perfilProfessor && ativo.id === professorDemo.id && !turmas.length) {
+      demonstracao = true;
+      turmas = converterTurmas(structuredClone(turmasDemo));
+    }
     if (mudou)
       escrever(CHAVE_IDS, ids, 'Não foi possível preparar os identificadores neste navegador.');
     return {
@@ -201,11 +215,58 @@ export function criarServicoProfessor({
   function aulas() {
     return ler(CHAVES.aulas, [], true);
   }
+  function exemplosAulas(ctx) {
+    if (!ctx.demonstracao || ctx.professor?.id !== professorDemo.id) return [];
+    return aulasDemo.flatMap((exemplo) => {
+      const turma = ctx.turmas.find((t) => t.id === exemplo.turmaId);
+      const horario = turma?.horarios.find((h) => h.id === exemplo.horarioId);
+      if (!horario || exemplo.data > dataLocal(agora())) return [];
+      return [
+        {
+          ...exemplo,
+          exemplo: true,
+          professorId: ctx.professor.id,
+          disciplinaId: horario.disciplinaId,
+          ano: turma.ano,
+          turma: turma.nome,
+          materia: horario.materia,
+          inicio: horario.inicio,
+          fim: horario.fim,
+          alunos: turma.alunos.map((aluno, i) => ({
+            ...aluno,
+            presenca: i === 1 ? 'falta' : 'presente',
+            observacao: i === 1 ? 'Ausência fictícia para demonstração.' : '',
+          })),
+        },
+      ];
+    });
+  }
   function historico() {
-    const professor = contexto().professor;
-    return aulas()
-      .filter((aula) => professor && aula.professorId === professor.id)
+    const ctx = contexto();
+    const salvas = aulas();
+    return [...salvas, ...exemplosAulas(ctx).filter((a) => !salvas.some((s) => s.id === a.id))]
+      .filter((aula) => ctx.professor && aula.professorId === ctx.professor.id)
       .sort((a, b) => `${b.data}${b.inicio}`.localeCompare(`${a.data}${a.inicio}`));
+  }
+  function sugerirDataAula() {
+    const hoje = dataLocal(agora());
+    const limite = hoje < calendarioProfessor.fim ? hoje : calendarioProfessor.fim;
+    const data = new Date(`${limite}T12:00:00Z`);
+    const registradas = historico();
+    while (data.toISOString().slice(0, 10) >= calendarioProfessor.inicio) {
+      const valor = data.toISOString().slice(0, 10);
+      if (
+        horariosNaData(valor).horarios.some(
+          (h) =>
+            !registradas.some(
+              (a) => a.data === valor && a.turmaId === h.turmaId && a.horarioId === h.id,
+            ),
+        )
+      )
+        return valor;
+      data.setUTCDate(data.getUTCDate() - 1);
+    }
+    return hoje;
   }
   function anteriores() {
     return aulas().filter((aula) => !aula.professorId);
@@ -223,8 +284,12 @@ export function criarServicoProfessor({
     if (!String(entrada.conteudo ?? '').trim())
       throw new Error('Preencha todas as informações obrigatórias da aula.');
     const registros = aulas();
+    const disponiveis = [
+      ...registros,
+      ...exemplosAulas(ctx).filter((a) => !registros.some((r) => r.id === a.id)),
+    ];
     const original = entrada.id
-      ? registros.find((aula) => aula.id === entrada.id && aula.professorId === ctx.professor.id)
+      ? disponiveis.find((aula) => aula.id === entrada.id && aula.professorId === ctx.professor.id)
       : null;
     if (entrada.id && !original) throw new Error('A aula não está disponível para edição.');
     if (
@@ -237,7 +302,7 @@ export function criarServicoProfessor({
       ].some(Boolean)
     )
       throw new Error('A edição deve preservar a turma, disciplina, data e horário da aula.');
-    const duplicada = registros.find(
+    const duplicada = disponiveis.find(
       (aula) =>
         aula.id !== original?.id &&
         aula.turmaId === turma.id &&
@@ -290,8 +355,9 @@ export function criarServicoProfessor({
       }),
       atualizadoEm: agora().toISOString(),
     };
-    if (original) registros[registros.indexOf(original)] = { ...original, ...registro };
-    else registros.push(registro);
+    const indice = registros.findIndex((aula) => aula.id === registro.id);
+    if (indice >= 0) registros[indice] = { ...original, ...registro };
+    else registros.push({ ...original, ...registro });
     escrever(CHAVES.aulas, registros, 'Não foi possível salvar o registro. Tente novamente.');
     return registro;
   }
@@ -375,6 +441,7 @@ export function criarServicoProfessor({
   return {
     contexto,
     horariosNaData,
+    sugerirDataAula,
     historico,
     anteriores,
     salvarAula,

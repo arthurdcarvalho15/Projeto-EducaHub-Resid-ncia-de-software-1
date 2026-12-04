@@ -1,19 +1,22 @@
 # TASKS 04 e 05 — Aulas, chamadas e notas do professor
 
-Implementação exclusiva do professor na branch `tasks4,5`, criada a partir da `dev`. As TASKS 01, 02 e 03 permanecem no commit `3eea010` da branch `tasks1,2,3`; não foram alteradas nem integradas por merge nesta implementação.
+As páginas de notas, chamada e diário compartilham o contexto do professor e persistem os lançamentos apenas no navegador. A correção na branch `tasks-bugs-professor` mantém os exemplos disponíveis mesmo depois de acessar a gestão da escola.
 
 ## Visualizar e testar
 
 1. Execute `node tools/server.mjs` e abra `http://localhost:4321/professor/`.
 2. A área demonstrativa reconhece o contexto do professor sem exigir novo login a cada aba. O login fictício existente, quando utilizado, continua em `/entrar/professor/`, com CPF `529.982.247-25` e senha `demo1234`.
-3. Abra `http://localhost:4321/professor/chamada/` e selecione **Nova aula**.
+3. Abra `http://localhost:4321/professor/chamada/` e selecione **Nova aula**. Na demonstração, a data sugerida é a mais recente com uma aula prevista ainda não registrada; turma, disciplina e horário já ficam selecionados. Informe o conteúdo e registre a frequência explicitamente.
 4. Para o calendário demonstrativo de 2026, experimente **27/11/2026**, **9º ano A**, Matemática, **10:40–11:30**. Preencha o conteúdo, registre a frequência explicitamente e salve.
 5. Consulte ou edite a aula no histórico desta página ou em `http://localhost:4321/professor/diario/`.
-6. Em `http://localhost:4321/professor/notas/`, selecione ano, turma, disciplina e unidade; faça um lançamento parcial e salve.
+6. Em `http://localhost:4321/professor/notas/`, a demonstração abre o 8º ano B, Matemática, 4ª unidade, com notas fictícias das três primeiras unidades. Altere uma nota e salve. Também é possível trocar ano, turma, disciplina e unidade.
+7. Recarregue as páginas para conferir a persistência. No diário, visualize ou edite uma das três aulas fictícias de 23, 24 e 26/11/2026. Os exemplos só aparecem quando sua data não é futura.
 
-A data inicial da nova aula é a data atual em Brasília. Um sábado comum, como 28/11/2026, não é liberado automaticamente: escolha uma data letiva anterior com horário previsto. Na demonstração há também uma aula excepcional em 21/11/2026, vinculada à Feira de Ciências existente no calendário.
+A data inicial fora da demonstração é a data atual em Brasília. Um sábado comum, como 28/11/2026, não é liberado automaticamente: escolha uma data letiva anterior com horário previsto. Na demonstração há também uma aula excepcional em 21/11/2026, vinculada à Feira de Ciências existente no calendário.
 
-Caso já existam turmas em `educahub:gestao-turmas:v1`, elas prevalecem sobre a demonstração. Se esses registros não tiverem atribuições ao professor ativo ou horários preenchidos, a interface informa a ausência de vínculos/aulas; não inventa atribuições nem modifica o cadastro administrativo. Para testar uma origem completamente vazia, use um perfil separado de navegador, sem limpar dados do usuário.
+As turmas em `educahub:gestao-turmas:v1` prevalecem quando possuem vínculos com o professor ativo. Se não houver turmas vinculadas a Carlos Menezes dentro do perfil professor, as três páginas usam os exemplos compartilhados de Carlos e exibem um aviso de demonstração. Isso cobre o acesso após a escola, cujas turmas de exemplo têm outros docentes. Nenhum cadastro, vínculo ou horário administrativo é sobrescrito. Professores cadastrados com outra identidade continuam vendo apenas seus próprios vínculos; dados locais inválidos produzem erro, sem ativar exemplos para encobri-lo.
+
+As três aulas fictícias são apresentadas no histórico sem gravação automática. Ao editar uma delas, apenas a versão alterada é persistida em `educahub:aulas:v1`, mantendo o ID e substituindo sua apresentação no diário, sem duplicação. Notas de exemplo também são sobrepostas pelos valores salvos. Presenças de uma nova chamada continuam sem marcação inicial.
 
 ## Análise inicial
 
@@ -93,7 +96,7 @@ O salvamento das notas não exige aula nem chamada prévia. As mensagens previst
 
 IDs nativos são respeitados. Para registros antigos sem IDs, são gerados e persistidos UUIDs, usados nas relações; as buscas das notas e frequências não dependem somente dos nomes. Turmas homônimas de anos diferentes recebem identificadores diferentes, e homônimos na mesma turma são diferenciados na ordem de ocorrência disponível na fonte antiga.
 
-Se não há coleção de turmas, ambas as funcionalidades usam uma única demonstração JavaScript compartilhada, extraída das listas e turmas já existentes: 8º A, 8º B e 9º A. Os nomes e notas não são mantidos em listas independentes de chamada e notas. Se há uma coleção local, mesmo vazia, ela prevalece. A demonstração não escreve turmas, atribuições, professores ou horários administrativos.
+Se não há coleção de turmas, as funcionalidades usam uma única demonstração JavaScript compartilhada: 8º A, 8º B e 9º A. No perfil professor, essa mesma demonstração atende Carlos quando as turmas locais não têm vínculo com ele. Os nomes e notas não são mantidos em listas independentes de chamada e notas. A demonstração não escreve turmas, atribuições, professores ou horários administrativos. O serviço também reconhece atribuições com `professorId` e turmas com `anoLetivo`, além dos formatos anteriores.
 
 O serviço usa as chaves existentes de `CHAVES` e faz leitura estrita antes de escrever, recusando JSON inválido ou coleções incompatíveis sem apagá-los. Novas gravações mantêm os atributos antigos consumidos por escola e responsável, cujas interfaces não foram modificadas.
 
@@ -149,7 +152,7 @@ Reaproveitados: estruturas `CHAVES`, coleção de aulas e seus atributos, sessã
 
 ## Limitações e próximas integrações
 
-A ferramenta de acesso ao navegador está indisponível. Não foi possível concluir revisão visual de temas claro/escuro, telas móveis, leitor de tela, teclado físico e console do navegador. As mensagens, foco e comportamento foram verificados no DOM; estilos usam as variáveis existentes, com tabelas roláveis e controles de pelo menos 48 px. Não se afirma uma regressão interativa completa dos demais perfis.
+Na correção de `tasks-bugs-professor`, a validação em Chrome headless no servidor local cobriu o acesso escola → professor, notas válidas e inválidas, salvamento e recarga, chamada sem presenças presumidas, frequência incompleta, registro de falta, visualização no diário, fechamento com Esc e edição persistente de uma aula fictícia. Os cadastros da escola permaneceram intactos e não houve exceções JavaScript. A tela de notas também foi inspecionada em largura móvel. Isso não substitui uma avaliação com leitor de tela ou uma regressão interativa completa dos demais perfis.
 
 Os dados são exclusivamente locais e demonstrativos. O calendário conhecido é o de 2026; anos futuros exigirão seus períodos e exceções na mesma fonte de calendário. Não se presumem dias letivos em um ano sem calendário. O localStorage não oferece transações simultâneas entre abas; a duplicidade é conferida a cada salvamento sequencial.
 
