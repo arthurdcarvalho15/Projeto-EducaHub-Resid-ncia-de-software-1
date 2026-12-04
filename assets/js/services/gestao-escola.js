@@ -1,6 +1,8 @@
 import { CHAVES } from './prototipo.js';
 import { turmasDemonstrativas } from './dados-escola.js';
 import { criarHorarioExemplo } from './horarios-exemplo.js';
+import { avaliarEncerramentoTurma } from './encerramento-escola.js';
+import { criarExemploEncerramento } from './encerramento-exemplo-escola.js';
 
 export const CHAVE_DESIGNACOES = 'educahub:designacoes:v1';
 export const ETAPAS = {
@@ -40,9 +42,20 @@ export function alunosMatriculados(t) {
       (typeof a === 'object' &&
         (a.solicitacao ||
           (a.situacao &&
-            !['matriculado', 'confirmada', 'confirmado', 'ativo'].includes(
-              normalizar(a.situacao),
-            ))))
+            ![
+              'matriculado',
+              'confirmada',
+              'confirmado',
+              'ativo',
+              'aprovado',
+              'aprovada',
+              'reprovado',
+              'reprovada',
+              'em recuperacao',
+              'em avaliacao',
+              'cursando',
+              'em andamento',
+            ].includes(normalizar(a.situacao)))))
     )
       return;
     const chave = typeof a === 'object' && a.id ? a.id : `legado:${nome}:${i}`;
@@ -396,7 +409,13 @@ export function criarGestaoEscola({
   function encerrarTurma(id, situacao = 'Encerrada') {
     if (!['Encerrada', 'Inativa'].includes(situacao)) falhar('Situação inválida.');
     const t = obter(id);
-    if (
+    if (situacao === 'Encerrada') {
+      const verificacao = verificarEncerramento(id);
+      if (!verificacao.podeEncerrar)
+        falhar(
+          `A turma ainda possui vínculos acadêmicos pendentes. ${verificacao.pendencias.join(' ')}`,
+        );
+    } else if (
       ocupacaoIndefinida(t) ||
       alunosMatriculados(t).length ||
       Object.keys(t.professores ?? {}).length ||
@@ -410,6 +429,74 @@ export function criarGestaoEscola({
     alvo.situacao = situacao;
     alvo.encerradoEm = hoje();
     gravar(CHAVES.turmas, todas);
+  }
+  function verificarEncerramento(id) {
+    const turma = obter(id);
+    return avaliarEncerramentoTurma({
+      turma,
+      alunos: alunosMatriculados(turma),
+      aulas: ler(CHAVES.aulas),
+      hoje: hoje(),
+      aberta: emAberto(turma),
+      ocupacaoIndefinida: ocupacaoIndefinida(turma),
+    });
+  }
+  function prepararExemplosEncerramento() {
+    const { escola } = contexto();
+    const lista = turmas();
+    const todas = todasTurmas();
+    const registros = ler(CHAVES.aulas);
+    let mudou = false;
+    for (const [id, bloqueada] of [
+      ['turma-demo-6a', false],
+      ['turma-demo-6b', true],
+    ]) {
+      const turma = lista.find((t) => t.id === id);
+      const original = turmasIniciais().find((t) => t.id === id);
+      if (
+        !turma ||
+        !original ||
+        escola.id !== 'escola-rede-1' ||
+        anoTurma(turma) !== 2026 ||
+        !turma.exemploHorarios ||
+        turma.exemploEncerramento ||
+        !emAberto(turma) ||
+        turma.aulasNecessarias ||
+        referencias(turma).length ||
+        turma.alunosLista?.length !== original.alunosLista.length ||
+        turma.alunosLista.some(
+          (a, i) =>
+            (typeof a === 'string' ? a : a.nome) !== original.alunosLista[i] ||
+            (typeof a === 'object' &&
+              (Object.hasOwn(a, 'situacaoFinal') ||
+                (a.situacao &&
+                  !['matriculado', 'ativo', 'confirmada', 'confirmado'].includes(
+                    normalizar(a.situacao),
+                  )))),
+        )
+      )
+        continue;
+      const exemplo = criarExemploEncerramento(turma, bloqueada);
+      todas[todas.findIndex((t) => t.id === id)] = exemplo.turma;
+      registros.push(...exemplo.aulas);
+      mudou = true;
+    }
+    if (!mudou) return;
+    const anteriores = [CHAVES.aulas, CHAVES.turmas].map((chave) => local.getItem(chave));
+    try {
+      local.setItem(CHAVES.aulas, JSON.stringify(registros));
+      local.setItem(CHAVES.turmas, JSON.stringify(todas));
+    } catch {
+      [CHAVES.aulas, CHAVES.turmas].forEach((chave, i) => {
+        try {
+          if (anteriores[i] === null && local.removeItem) local.removeItem(chave);
+          else local.setItem(chave, anteriores[i] ?? '[]');
+        } catch {}
+      });
+      falhar('Não foi possível preparar os exemplos de encerramento. Tente novamente.');
+    }
+    if (typeof window !== 'undefined')
+      window.dispatchEvent(new CustomEvent('educahub:dados-atualizados'));
   }
   function professores({ ano = '', situacao = 'Vigente', busca = '', disciplina = '' } = {}) {
     const { escola, demonstracao } = contexto(),
@@ -696,6 +783,8 @@ export function criarGestaoEscola({
     emAberto,
     salvarTurma,
     encerrarTurma,
+    verificarEncerramento,
+    prepararExemplosEncerramento,
     referencias,
     registrosVisiveis,
     professores,
