@@ -19,6 +19,21 @@ main.escola-gestao {
 .escola-gestao .escola-confirmacao::backdrop {
   background: rgb(0 0 0 / 55%);
 }
+.escola-gestao .escola-encerramento {
+  width: min(56rem, calc(100% - 2rem));
+}
+.escola-gestao #erro-verificacao-encerramento:empty {
+  display: none;
+}
+.escola-gestao .escola-encerramento summary {
+  min-height: 45px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+.escola-gestao .escola-encerramento button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .escola-gestao .escola-confirmacao h2 {
   margin-top: 0;
 }
